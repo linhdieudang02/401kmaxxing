@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "401k-Maxxing"
+version = "1.0.0"
+id = "artifacts/401k-maxxing"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24823
+
+[services.development]
+run = "pnpm --filter @workspace/401k-maxxing run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/401k-maxxing", "run", "build" ]
+publicDir = "artifacts/401k-maxxing/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24823"
+BASE_PATH = "/"

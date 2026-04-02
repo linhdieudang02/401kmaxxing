@@ -1,0 +1,1245 @@
+Absolutely — here is a fuller **product design document** for **401k-Maxxing**, expanded into a **multi-user portfolio platform** with signals, reports, and email delivery.
+
+# 401k-Maxxing
+
+**Product Design, System Architecture, and Roadmap**
+
+## 1. Product Overview
+
+**401k-Maxxing** is a regime-aware ETF portfolio allocation and rebalancing platform built for retirement-style portfolios. The app analyzes macro conditions, market news, and sentiment to detect the current market regime, then runs a **conditional mean-variance optimization** to recommend allocations and rebalance actions.
+
+This version expands the concept from a single-user tool into a **multi-portfolio platform** where you can manage multiple people’s portfolios, store their preferences, generate reports, and send signals or rebalance summaries directly to each person’s email.
+
+---
+
+## 2. Expanded Product Vision
+
+The app should support three layers:
+
+### A. Portfolio Intelligence Layer
+
+This is the quant engine:
+
+* detect regime
+* estimate regime-specific returns
+* optimize ETF allocation
+* generate rebalance signals
+* track performance and risk
+
+### B. Portfolio Management Layer
+
+This is the user/account system:
+
+* add multiple people
+* store their ETF universe and current holdings
+* store constraints and risk tolerance
+* manage separate portfolio histories
+* compare portfolios
+
+### C. Client Reporting Layer
+
+This is the communication system:
+
+* generate weekly/monthly portfolio reports
+* summarize current regime
+* explain recommended changes
+* send signals and reports to each person’s email
+
+---
+
+## 3. Multi-Portfolio Framework
+
+Instead of one portfolio, the app should treat each portfolio as a separate managed entity.
+
+### Core idea
+
+Each person has:
+
+* a profile
+* an email
+* a current portfolio
+* a list of allowed ETFs
+* a benchmark
+* a risk tolerance
+* constraints
+* a rebalance history
+* a report history
+
+### Example
+
+You might have:
+
+| Person   | Portfolio Type           | Risk Profile | Benchmark        |
+| -------- | ------------------------ | -----------: | ---------------- |
+| Linh     | Aggressive Growth        |         High | S&P 500          |
+| Parent 1 | Balanced Retirement      |       Medium | 60/40            |
+| Parent 2 | Conservative             |          Low | Target Date Fund |
+| Friend A | Growth + Inflation Hedge |  Medium-High | Custom ETF mix   |
+
+### Benefits
+
+This lets the platform:
+
+* recommend different weights for different people
+* apply different constraints
+* send personalized reports
+* scale into a mini advisory dashboard
+
+---
+
+## 4. Core Product Features
+
+### 4.1 Portfolio onboarding
+
+For each person, the app should allow:
+
+* full name
+* email
+* portfolio nickname
+* current holdings
+* target retirement style
+* risk score
+* rebalance threshold
+* allowed ETF list
+* benchmark selection
+* reporting frequency
+
+### 4.2 Regime detection
+
+The system should classify the environment into:
+
+* High Inflation
+* Recession
+* Bull Market
+* High Rates
+* Rate Cuts
+* Geopolitical Risk
+
+### 4.3 Conditional optimization
+
+For each person:
+
+* load the allowed ETFs
+* compute expected returns by regime
+* compute covariance matrix
+* apply constraints
+* produce recommended allocation
+
+### 4.4 Rebalance engine
+
+Compare:
+
+* current allocation
+* optimal allocation
+* drift threshold
+* last rebalance date
+* regime change status
+
+Output:
+
+* no action
+* light rebalance
+* full rebalance
+* defensive shift alert
+
+### 4.5 Reporting engine
+
+Generate:
+
+* market regime summary
+* portfolio performance summary
+* risk metrics
+* benchmark comparison
+* recommended allocation changes
+* commentary in plain English
+
+### 4.6 Email delivery
+
+Each portfolio owner receives:
+
+* weekly market signal email
+* monthly portfolio report
+* rebalance alert email when threshold is triggered
+
+---
+
+## 5. Database Structure
+
+A relational database like **PostgreSQL** or **SQLite for MVP** makes sense.
+
+## 5.1 Main tables
+
+### `users`
+
+Stores the platform admin or manager account.
+
+Fields:
+
+* `user_id`
+* `name`
+* `email`
+* `password_hash`
+* `created_at`
+
+### `clients`
+
+Each portfolio person.
+
+Fields:
+
+* `client_id`
+* `owner_user_id`
+* `full_name`
+* `email`
+* `portfolio_name`
+* `risk_profile`
+* `risk_aversion_lambda`
+* `rebalance_threshold`
+* `benchmark_id`
+* `report_frequency`
+* `created_at`
+* `active_status`
+
+### `benchmarks`
+
+Fields:
+
+* `benchmark_id`
+* `benchmark_name`
+* `benchmark_type`
+* `description`
+
+Examples:
+
+* S&P 500
+* 60/40
+* Target Date
+* Custom
+
+### `etfs`
+
+Master ETF universe.
+
+Fields:
+
+* `etf_id`
+* `ticker`
+* `name`
+* `asset_class`
+* `sub_asset_class`
+* `expense_ratio`
+* `region`
+* `style`
+* `duration_bucket`
+* `inflation_sensitive_flag`
+* `defensive_flag`
+* `active_status`
+
+### `client_allowed_etfs`
+
+Which ETFs each client is allowed to use.
+
+Fields:
+
+* `id`
+* `client_id`
+* `etf_id`
+* `min_weight`
+* `max_weight`
+* `preferred_flag`
+
+### `portfolio_holdings`
+
+Current holdings snapshot.
+
+Fields:
+
+* `holding_id`
+* `client_id`
+* `etf_id`
+* `shares`
+* `market_value`
+* `weight`
+* `snapshot_date`
+
+### `price_history`
+
+Historical ETF prices.
+
+Fields:
+
+* `price_id`
+* `etf_id`
+* `date`
+* `open`
+* `high`
+* `low`
+* `close`
+* `adj_close`
+* `volume`
+
+### `macro_indicators`
+
+Fields:
+
+* `indicator_id`
+* `date`
+* `cpi_yoy`
+* `fed_funds_rate`
+* `unemployment_rate`
+* `yield_curve_10y_2y`
+* `vix`
+* `oil_price`
+* `sp500_level`
+* `sp500_200dma_gap`
+
+### `news_sentiment`
+
+Fields:
+
+* `news_id`
+* `date`
+* `headline`
+* `source`
+* `asset_tags`
+* `regime_tags`
+* `sentiment_score`
+* `url_hash`
+
+### `market_regimes`
+
+Daily or weekly regime label.
+
+Fields:
+
+* `regime_record_id`
+* `date`
+* `primary_regime`
+* `secondary_regime`
+* `confidence_score`
+* `explanation`
+
+### `regime_returns`
+
+Stores historical expected returns by regime.
+
+Fields:
+
+* `id`
+* `etf_id`
+* `regime_name`
+* `lookback_start`
+* `lookback_end`
+* `avg_return`
+* `volatility`
+* `sharpe`
+* `sample_size`
+
+### `optimization_runs`
+
+Each allocation model output.
+
+Fields:
+
+* `run_id`
+* `client_id`
+* `run_date`
+* `regime_name`
+* `expected_return`
+* `expected_volatility`
+* `expected_sharpe`
+* `objective_value`
+* `status`
+
+### `optimized_weights`
+
+Fields:
+
+* `id`
+* `run_id`
+* `etf_id`
+* `target_weight`
+
+### `rebalance_signals`
+
+Fields:
+
+* `signal_id`
+* `client_id`
+* `run_id`
+* `signal_date`
+* `signal_type`
+* `drift_score`
+* `requires_action`
+* `summary_text`
+
+### `rebalance_trades`
+
+Fields:
+
+* `trade_id`
+* `signal_id`
+* `etf_id`
+* `current_weight`
+* `target_weight`
+* `weight_diff`
+* `action_type`
+
+### `performance_snapshots`
+
+Fields:
+
+* `snapshot_id`
+* `client_id`
+* `date`
+* `portfolio_value`
+* `daily_return`
+* `cumulative_return`
+* `volatility_rolling`
+* `drawdown`
+* `benchmark_return`
+
+### `reports`
+
+Fields:
+
+* `report_id`
+* `client_id`
+* `report_type`
+* `period_start`
+* `period_end`
+* `generated_at`
+* `report_path`
+* `email_status`
+
+### `email_logs`
+
+Fields:
+
+* `email_id`
+* `client_id`
+* `report_id`
+* `email_type`
+* `sent_at`
+* `delivery_status`
+* `subject_line`
+
+---
+
+## 6. Data Pipeline
+
+## 6.1 Pipeline overview
+
+The pipeline should run in stages:
+
+### Stage 1: Ingest data
+
+Pull:
+
+* ETF prices
+* macro indicators
+* benchmark prices
+* news headlines
+
+### Stage 2: Clean and standardize
+
+* align dates
+* fill missing values
+* normalize ticker mappings
+* standardize macro frequency
+
+### Stage 3: Compute features
+
+* rolling returns
+* rolling covariance
+* volatility
+* momentum
+* drawdown
+* macro z-scores
+* sentiment scores
+* regime flags
+
+### Stage 4: Detect regime
+
+Use rules or model to assign:
+
+* primary regime
+* confidence score
+
+### Stage 5: Estimate regime-specific expected returns
+
+For each ETF:
+
+* identify historical periods matching current regime
+* calculate average returns
+* calculate regime covariance
+
+### Stage 6: Run optimization
+
+For each client:
+
+* filter to allowed ETFs
+* apply constraints
+* optimize weights
+* store results
+
+### Stage 7: Generate signal
+
+Compare optimized weights to actual holdings:
+
+* drift analysis
+* threshold trigger
+* rebalance recommendation
+
+### Stage 8: Update dashboard and reports
+
+* store performance snapshot
+* create charts
+* generate report
+* email clients if needed
+
+---
+
+## 6.2 Suggested schedule
+
+### Daily
+
+* update prices
+* update macro data if available
+* update sentiment
+* refresh regime label
+* refresh dashboard
+
+### Weekly
+
+* generate market signal summary
+* run optimization for all portfolios
+* send weekly signal emails
+
+### Monthly
+
+* generate full portfolio reports
+* compare performance vs benchmark
+* send rebalance suggestions
+
+### Quarterly
+
+* full rebalance review
+* backtest update
+* constraint review
+
+---
+
+## 7. Optimization Model Math
+
+## 7.1 Base mean-variance optimization
+
+Let:
+
+* ( w ) = portfolio weights vector
+* ( \mu_r ) = expected return vector under regime ( r )
+* ( \Sigma_r ) = covariance matrix under regime ( r )
+* ( \lambda ) = risk aversion parameter
+
+Objective:
+
+[
+\max_w ; w^\top \mu_r - \lambda w^\top \Sigma_r w
+]
+
+Subject to:
+
+[
+\sum_i w_i = 1
+]
+
+[
+w_i \ge 0
+]
+
+[
+w_i \le \text{max weight}_i
+]
+
+Optional constraints:
+
+[
+\sum_{i \in \text{equities}} w_i \le E_{\max}
+]
+
+[
+\sum_{i \in \text{bonds}} w_i \ge B_{\min}
+]
+
+[
+\sum_{i \in \text{inflation hedges}} w_i \ge H_{\min}
+]
+
+---
+
+## 7.2 Regime-conditional expected returns
+
+For a given regime ( r ):
+
+[
+\mu_r = \text{mean historical ETF returns during periods labeled } r
+]
+
+For ETF ( i ):
+
+[
+\mu_{i,r} = \frac{1}{N_r} \sum_{t \in r} R_{i,t}
+]
+
+Where:
+
+* ( N_r ) is number of observations in regime ( r )
+* ( R_{i,t} ) is return of ETF ( i ) at time ( t )
+
+---
+
+## 7.3 Regime covariance matrix
+
+[
+\Sigma_r = \text{covariance of returns during periods labeled } r
+]
+
+This makes the model adaptive:
+
+* inflation regime uses inflation-period covariance
+* recession regime uses recession-period covariance
+* rate-cut regime uses rate-cut-period covariance
+
+---
+
+## 7.4 Alternative robust version
+
+To reduce overfitting, use shrinkage:
+
+[
+\mu_r^{*} = \alpha \mu_r + (1-\alpha)\mu_{\text{long run}}
+]
+
+[
+\Sigma_r^{*} = \beta \Sigma_r + (1-\beta)\Sigma_{\text{full sample}}
+]
+
+This blends regime-specific estimates with long-run estimates.
+
+---
+
+## 7.5 Signal generation logic
+
+For each ETF:
+
+[
+\Delta w_i = w_{i,\text{target}} - w_{i,\text{current}}
+]
+
+If:
+
+[
+|\Delta w_i| > \tau
+]
+
+then action is triggered.
+
+Portfolio-level drift:
+
+[
+\text{Total Drift} = \sum_i |\Delta w_i|
+]
+
+If total drift exceeds threshold or regime changed materially, generate rebalance signal.
+
+---
+
+## 8. Backtesting Framework
+
+## 8.1 Purpose
+
+Backtesting should answer:
+
+* does the regime-aware model outperform static allocation?
+* does it reduce drawdowns?
+* is the turnover too high?
+* does it improve Sharpe ratio?
+
+## 8.2 Backtest design
+
+Test several strategies:
+
+### Strategy A
+
+Static benchmark allocation
+Example: 60/40
+
+### Strategy B
+
+Equal-weight ETF portfolio
+
+### Strategy C
+
+Traditional mean-variance using full-sample expected returns
+
+### Strategy D
+
+Regime-based conditional mean-variance optimization
+
+### Strategy E
+
+Regime-based optimization with rebalance thresholds
+
+---
+
+## 8.3 Backtest process
+
+At each rebalance date:
+
+1. identify only information available up to that date
+2. classify the regime using historical indicators only
+3. estimate regime-specific returns using prior data only
+4. optimize weights
+5. apply those weights for next holding period
+6. record return, drawdown, turnover, Sharpe
+
+This avoids lookahead bias.
+
+---
+
+## 8.4 Rebalance frequencies to test
+
+* monthly
+* quarterly
+* threshold-based
+* hybrid monthly + threshold
+
+---
+
+## 8.5 Metrics
+
+Track:
+
+* CAGR
+* annualized volatility
+* Sharpe ratio
+* Sortino ratio
+* max drawdown
+* hit rate
+* turnover
+* average holding period
+* tracking error to benchmark
+* regime-specific performance
+
+---
+
+## 8.6 Backtest outputs
+
+The app should display:
+
+* cumulative return chart
+* drawdown chart
+* rolling Sharpe
+* turnover chart
+* regime timeline overlay
+* benchmark comparison table
+
+---
+
+## 9. UI Design Structure
+
+## 9.1 Design direction
+
+The app should feel like:
+
+* a modern portfolio dashboard
+* serious enough for finance users
+* simple enough for non-technical clients
+
+Best style reference:
+
+* Portfolio Visualizer x Notion x Bloomberg-lite
+
+### Design principles
+
+* data first
+* clean card layout
+* low clutter
+* readable charts
+* plain English insights beside quant charts
+
+---
+
+## 9.2 Main navigation
+
+Left sidebar:
+
+1. Overview
+2. Portfolios
+3. Market Regime
+4. Optimization
+5. Rebalancing
+6. Backtesting
+7. Reports
+8. Settings
+
+---
+
+## 9.3 UI wireframe
+
+## Page 1: Overview
+
+Purpose: quick snapshot of system-wide status.
+
+Sections:
+
+* Current regime banner
+* Total portfolios managed
+* Portfolios requiring action
+* Best/worst performing portfolios
+* Latest macro summary
+* Latest signal summary
+
+Wireframe:
+
+```text
+---------------------------------------------------------
+| 401k-Maxxing                                         |
+| Current Regime: Rate Cuts | Confidence: 78%          |
+---------------------------------------------------------
+| Total Portfolios | Action Needed | Avg Return | Risk |
+---------------------------------------------------------
+| Macro Snapshot    | Sentiment Summary                |
+| CPI, Fed, VIX     | risk-on / risk-off summary       |
+---------------------------------------------------------
+| Portfolio Alerts                                      |
+| - Linh: rebalance suggested                           |
+| - Parent 1: no action                                 |
+---------------------------------------------------------
+| Recent Reports | Recent Signals                      |
+---------------------------------------------------------
+```
+
+---
+
+## Page 2: Portfolios
+
+Purpose: manage multiple people.
+
+Portfolio table:
+
+* name
+* email
+* risk profile
+* current regime
+* current allocation score
+* benchmark
+* last report sent
+* action status
+
+Clicking a person opens a detail page.
+
+### Client detail page sections
+
+* profile header
+* current allocation donut chart
+* target allocation donut chart
+* risk metrics
+* holdings table
+* benchmark comparison
+* recent signals
+* rebalance recommendations
+* send report button
+
+---
+
+## Page 3: Market Regime
+
+Purpose: explain the current macro view.
+
+Sections:
+
+* current regime card
+* confidence score
+* regime timeline chart
+* indicator cards
+* sentiment trend
+* recent supporting news
+* explanation box
+
+Wireframe:
+
+```text
+---------------------------------------------------------
+| Current Regime: High Inflation                        |
+| Confidence: 84%                                       |
+---------------------------------------------------------
+| CPI | Fed Funds | VIX | Oil | Yield Curve | S&P Trend|
+---------------------------------------------------------
+| Regime Timeline Chart                                 |
+---------------------------------------------------------
+| Why this regime?                                      |
+| - CPI elevated                                        |
+| - commodities rising                                  |
+| - bond performance weak                               |
+---------------------------------------------------------
+```
+
+---
+
+## Page 4: Optimization
+
+Purpose: show model output.
+
+Sections:
+
+* selected client
+* current regime
+* allowed ETF universe
+* expected returns by ETF
+* covariance summary
+* constraints panel
+* optimized weights table
+* efficient frontier chart
+* expected return and volatility cards
+
+---
+
+## Page 5: Rebalancing
+
+Purpose: action page.
+
+Sections:
+
+* drift score
+* current vs target allocation
+* ETF-by-ETF buy/sell table
+* rebalance severity label
+* rationale summary
+* approve/export report button
+
+Example table:
+
+| ETF | Current | Target | Diff | Action   |
+| --- | ------: | -----: | ---: | -------- |
+| VOO |     45% |    38% |  -7% | Reduce   |
+| TIP |      5% |    11% |  +6% | Increase |
+| GLD |      2% |     5% |  +3% | Increase |
+
+---
+
+## Page 6: Backtesting
+
+Purpose: validate the strategy.
+
+Sections:
+
+* strategy selector
+* backtest settings
+* cumulative return chart
+* drawdown chart
+* metrics comparison table
+* turnover table
+* regime overlay timeline
+
+---
+
+## Page 7: Reports
+
+Purpose: generate and send documents.
+
+Sections:
+
+* report templates
+* generated reports table
+* send history
+* preview email
+* preview PDF/HTML report
+* bulk-send to selected portfolios
+
+---
+
+## Page 8: Settings
+
+Purpose:
+
+* email SMTP/API config
+* data source config
+* ETF mapping config
+* benchmark config
+* rebalance threshold defaults
+* report schedule defaults
+
+---
+
+## 10. Report Design
+
+Each report should have:
+
+### Header
+
+* portfolio name
+* client name
+* reporting period
+* benchmark
+
+### Section 1
+
+Market environment summary
+
+### Section 2
+
+Portfolio performance
+
+### Section 3
+
+Current allocation
+
+### Section 4
+
+Recommended allocation
+
+### Section 5
+
+Rebalance recommendation
+
+### Section 6
+
+Risk metrics
+
+### Section 7
+
+Commentary
+
+### Section 8
+
+Appendix
+
+* holdings
+* returns
+* benchmark comparison
+
+---
+
+## 11. Email / Signal System
+
+There should be three types of outgoing communication.
+
+### A. Weekly signal email
+
+Subject example:
+`401k-Maxxing Weekly Signal: Bull Market Regime Still Active`
+
+Contains:
+
+* current regime
+* whether action is needed
+* short portfolio note
+
+### B. Monthly portfolio report
+
+Subject example:
+`Your Monthly 401k-Maxxing Portfolio Report`
+
+Contains:
+
+* attached or linked report
+* performance summary
+* suggested changes
+
+### C. Rebalance alert
+
+Subject example:
+`Rebalance Alert: Allocation Drift Exceeded Threshold`
+
+Contains:
+
+* plain-English summary
+* ETF actions
+* why signal was triggered
+
+---
+
+## 12. Suggested Tech Stack
+
+For MVP:
+
+### Frontend
+
+* Streamlit for speed
+
+### Backend
+
+* Python
+* FastAPI later if you want cleaner API architecture
+
+### Database
+
+* SQLite for MVP
+* PostgreSQL for scale
+
+### Quant / analytics
+
+* pandas
+* numpy
+* scipy
+* statsmodels
+* scikit-learn if needed
+
+### Data
+
+* yfinance for ETF prices
+* FRED for macro data
+* news API or RSS feeds for headlines
+
+### Email
+
+* SendGrid, Resend, or SMTP
+
+### Reporting
+
+* HTML to PDF generation
+* Jinja templates for report layout
+
+### Scheduling
+
+* cron / APScheduler
+
+---
+
+## 13. Project Roadmap
+
+## Phase 1: MVP foundation
+
+Goal: single regime-aware portfolio engine
+
+Build:
+
+* ETF database
+* price ingestion
+* macro ingestion
+* one-user portfolio input
+* simple rule-based regime detector
+* conditional mean-variance optimizer
+* basic Streamlit dashboard
+
+Deliverable:
+
+* one portfolio, one recommendation dashboard
+
+---
+
+## Phase 2: Multi-portfolio expansion
+
+Goal: manage several people
+
+Build:
+
+* client table
+* multiple portfolio storage
+* per-client ETF constraints
+* per-client benchmark
+* portfolio selection page
+* signal generation logic
+
+Deliverable:
+
+* multi-user dashboard with separate recommendations
+
+---
+
+## Phase 3: Reporting and email
+
+Goal: make it usable as a client-facing tool
+
+Build:
+
+* weekly signal templates
+* monthly report generator
+* email sending
+* report history tracking
+* rebalance alerts
+
+Deliverable:
+
+* automated portfolio emails and downloadable reports
+
+---
+
+## Phase 4: Backtesting and validation
+
+Goal: prove the model
+
+Build:
+
+* historical backtest engine
+* strategy comparison page
+* regime performance analysis
+* turnover and drawdown analysis
+
+Deliverable:
+
+* full backtesting dashboard and performance report
+
+---
+
+## Phase 5: Advanced quant improvements
+
+Goal: make the model more robust
+
+Build:
+
+* shrinkage estimates
+* probabilistic regime classification
+* blended regime weights
+* transaction cost penalties
+* robust optimization
+* factor exposure analysis
+
+Deliverable:
+
+* more institutional-grade optimizer
+
+---
+
+## Phase 6: Production polish
+
+Goal: make it portfolio-manager ready
+
+Build:
+
+* better UI
+* stronger authentication
+* cloud database
+* scheduled jobs
+* admin controls
+* full deployment
+
+Deliverable:
+
+* production-grade product demo
+
+---
+
+## 14. Recommended Build Order
+
+To keep this manageable, build in this order:
+
+1. database schema
+2. ETF and macro data ingestion
+3. one-portfolio optimizer
+4. regime logic
+5. multi-portfolio support
+6. rebalance engine
+7. reporting engine
+8. email delivery
+9. backtesting engine
+10. UI polish
+
+---
+
+## 15. Final One-Paragraph Product Positioning
+
+**401k-Maxxing is a multi-portfolio ETF allocation and rebalancing platform that uses market regime detection, sentiment analysis, and conditional mean-variance optimization to generate personalized retirement portfolio recommendations, rebalance signals, and automated email reports for multiple clients or family members.**
+
+The best next step is to turn this into a **technical spec with exact table schemas, API endpoints, and page-by-page MVP requirements**.
