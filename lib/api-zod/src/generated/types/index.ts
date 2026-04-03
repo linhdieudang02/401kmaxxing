@@ -7,6 +7,12 @@
  */
 
 export * from "./allowedEtfItem";
+export * from "./backtestAllocation";
+export * from "./backtestDayPoint";
+export * from "./backtestRegimePeriod";
+export * from "./backtestResult";
+export * from "./backtestSummary";
+export * from "./backtestWeight";
 export * from "./client";
 export * from "./clientAllowedEtf";
 export * from "./clientReportFrequency";

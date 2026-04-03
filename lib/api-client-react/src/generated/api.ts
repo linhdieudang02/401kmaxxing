@@ -18,6 +18,7 @@ import type {
 
 import type {
   AllowedEtfItem,
+  BacktestResult,
   Client,
   ClientAllowedEtf,
   ClientSummary,
@@ -2017,6 +2018,93 @@ export function useGetPendingSignals<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetPendingSignalsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Run a historical backtest across all recorded regime periods for a client
+ */
+export const getRunBacktestUrl = (clientId: number) => {
+  return `/api/clients/${clientId}/backtest`;
+};
+
+export const runBacktest = async (
+  clientId: number,
+  options?: RequestInit,
+): Promise<BacktestResult> => {
+  return customFetch<BacktestResult>(getRunBacktestUrl(clientId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getRunBacktestQueryKey = (clientId: number) => {
+  return [`/api/clients/${clientId}/backtest`] as const;
+};
+
+export const getRunBacktestQueryOptions = <
+  TData = Awaited<ReturnType<typeof runBacktest>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof runBacktest>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getRunBacktestQueryKey(clientId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof runBacktest>>> = ({
+    signal,
+  }) => runBacktest(clientId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!clientId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof runBacktest>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type RunBacktestQueryResult = NonNullable<
+  Awaited<ReturnType<typeof runBacktest>>
+>;
+export type RunBacktestQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Run a historical backtest across all recorded regime periods for a client
+ */
+
+export function useRunBacktest<
+  TData = Awaited<ReturnType<typeof runBacktest>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof runBacktest>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getRunBacktestQueryOptions(clientId, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

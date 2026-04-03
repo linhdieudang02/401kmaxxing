@@ -337,3 +337,65 @@ export interface Report {
   generatedAt: string;
   emailStatus: ReportEmailStatus;
 }
+
+export interface BacktestSummary {
+  totalReturn: number;
+  benchmarkReturn: number;
+  excessReturn: number;
+  annualizedReturn: number;
+  annualizedVolatility: number;
+  sharpeRatio: number;
+  maxDrawdown: number;
+  calmarRatio: number;
+  totalDays: number;
+  regimeSwitches: number;
+  bestRegimePeriod: string;
+  worstRegimePeriod: string;
+}
+
+export interface BacktestWeight {
+  ticker: string;
+  weight: number;
+  assetClass: string;
+}
+
+export interface BacktestRegimePeriod {
+  regime: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  periodReturn: number;
+  benchmarkReturn: number;
+  excessReturn: number;
+  confidenceScore: number;
+  explanation: string;
+  allocation: BacktestWeight[];
+}
+
+export interface BacktestDayPoint {
+  date: string;
+  portfolioValue: number;
+  benchmarkValue: number;
+  regime: string;
+  dailyReturn: number;
+  benchmarkDailyReturn: number;
+  drawdown: number;
+}
+
+export interface BacktestAllocation {
+  regime: string;
+  startDate: string;
+  weights: BacktestWeight[];
+}
+
+export interface BacktestResult {
+  clientId: number;
+  portfolioName: string;
+  startDate: string;
+  endDate: string;
+  initialValue: number;
+  summary: BacktestSummary;
+  regimePeriods: BacktestRegimePeriod[];
+  dailySeries: BacktestDayPoint[];
+  allocationHistory: BacktestAllocation[];
+}

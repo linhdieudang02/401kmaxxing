@@ -471,6 +471,25 @@ paths:
                 items:
                   $ref: "#/components/schemas/RebalanceSignalWithClient"
 
+  /clients/{clientId}/backtest:
+    get:
+      operationId: runBacktest
+      tags: [clients]
+      summary: Run a historical backtest across all recorded regime periods for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Backtest results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BacktestResult"
+
 components:
   schemas:
     HealthStatus:
@@ -1033,3 +1052,181 @@ components:
         - periodEnd
         - generatedAt
         - emailStatus
+
+    BacktestResult:
+      type: object
+      properties:
+        clientId:
+          type: integer
+        portfolioName:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        initialValue:
+          type: number
+        summary:
+          $ref: "#/components/schemas/BacktestSummary"
+        regimePeriods:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestRegimePeriod"
+        dailySeries:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestDayPoint"
+        allocationHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestAllocation"
+      required:
+        - clientId
+        - portfolioName
+        - startDate
+        - endDate
+        - initialValue
+        - summary
+        - regimePeriods
+        - dailySeries
+        - allocationHistory
+
+    BacktestSummary:
+      type: object
+      properties:
+        totalReturn:
+          type: number
+        benchmarkReturn:
+          type: number
+        excessReturn:
+          type: number
+        annualizedReturn:
+          type: number
+        annualizedVolatility:
+          type: number
+        sharpeRatio:
+          type: number
+        maxDrawdown:
+          type: number
+        calmarRatio:
+          type: number
+        totalDays:
+          type: integer
+        regimeSwitches:
+          type: integer
+        bestRegimePeriod:
+          type: string
+        worstRegimePeriod:
+          type: string
+      required:
+        - totalReturn
+        - benchmarkReturn
+        - excessReturn
+        - annualizedReturn
+        - annualizedVolatility
+        - sharpeRatio
+        - maxDrawdown
+        - calmarRatio
+        - totalDays
+        - regimeSwitches
+        - bestRegimePeriod
+        - worstRegimePeriod
+
+    BacktestRegimePeriod:
+      type: object
+      properties:
+        regime:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        days:
+          type: integer
+        periodReturn:
+          type: number
+        benchmarkReturn:
+          type: number
+        excessReturn:
+          type: number
+        confidenceScore:
+          type: number
+        explanation:
+          type: string
+        allocation:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestWeight"
+      required:
+        - regime
+        - startDate
+        - endDate
+        - days
+        - periodReturn
+        - benchmarkReturn
+        - excessReturn
+        - confidenceScore
+        - explanation
+        - allocation
+
+    BacktestWeight:
+      type: object
+      properties:
+        ticker:
+          type: string
+        weight:
+          type: number
+        assetClass:
+          type: string
+      required:
+        - ticker
+        - weight
+        - assetClass
+
+    BacktestDayPoint:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        portfolioValue:
+          type: number
+        benchmarkValue:
+          type: number
+        regime:
+          type: string
+        dailyReturn:
+          type: number
+        benchmarkDailyReturn:
+          type: number
+        drawdown:
+          type: number
+      required:
+        - date
+        - portfolioValue
+        - benchmarkValue
+        - regime
+        - dailyReturn
+        - benchmarkDailyReturn
+        - drawdown
+
+    BacktestAllocation:
+      type: object
+      properties:
+        regime:
+          type: string
+        startDate:
+          type: string
+          format: date
+        weights:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestWeight"
+      required:
+        - regime
+        - startDate
+        - weights

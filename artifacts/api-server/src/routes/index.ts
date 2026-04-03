@@ -5,11 +5,13 @@ import etfsRouter from "./etfs";
 import regimesRouter from "./regimes";
 import dashboardRouter from "./dashboard";
 import signalsRouter from "./signals";
+import backtestRouter from "./backtest";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(dashboardRouter);
+router.use(backtestRouter);
 router.use(clientsRouter);
 router.use(etfsRouter);
 router.use(regimesRouter);

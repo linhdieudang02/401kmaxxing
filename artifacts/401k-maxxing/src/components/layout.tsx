@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Activity, Users, BarChart3, LineChart, AlertCircle, LayoutDashboard } from "lucide-react";
+import { Activity, Users, BarChart3, AlertCircle, LayoutDashboard, FlaskConical } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/signals", label: "Pending Signals", icon: AlertCircle },
   { href: "/etfs", label: "ETF Universe", icon: BarChart3 },
   { href: "/regimes", label: "Market Regimes", icon: Activity },
+  { href: "/backtest", label: "Backtesting", icon: FlaskConical },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {

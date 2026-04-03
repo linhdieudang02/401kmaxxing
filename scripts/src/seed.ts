@@ -95,6 +95,16 @@ async function seed() {
       benchmark: "Custom Mix",
       reportFrequency: "monthly" as const,
     },
+    {
+      fullName: "Backtest Demo Portfolio",
+      email: "backtest.demo@example.com",
+      portfolioName: "All-Weather Regime-Aware",
+      riskProfile: "moderate" as const,
+      riskAversionLambda: 3.0,
+      rebalanceThreshold: 0.05,
+      benchmark: "S&P 500",
+      reportFrequency: "monthly" as const,
+    },
   ];
 
   const insertedClients = await db.insert(clientsTable).values(clientData).returning();
@@ -177,6 +187,22 @@ async function seed() {
       ],
       allowedTickers: ["SPY", "QQQ", "XLE", "GLD", "TIPS", "VNQ", "EEM", "EFA"],
       signalType: "defensive_shift" as const,
+    },
+    {
+      client: insertedClients[4], // Backtest Demo - All-Weather Moderate
+      holdings: [
+        { ticker: "SPY",  shares: 150, value: 75000,  weight: 0.30 },
+        { ticker: "AGG",  shares: 600, value: 63000,  weight: 0.25 },
+        { ticker: "GLD",  shares: 100, value: 21400,  weight: 0.09 },
+        { ticker: "TIPS", shares: 250, value: 23750,  weight: 0.10 },
+        { ticker: "EFA",  shares: 200, value: 22000,  weight: 0.09 },
+        { ticker: "TLT",  shares: 120, value: 16800,  weight: 0.07 },
+        { ticker: "XLE",  shares: 100, value: 10000,  weight: 0.04 },
+        { ticker: "VNQ",  shares: 100, value: 10000,  weight: 0.04 },
+        { ticker: "EEM",  shares: 120, value: 6000,   weight: 0.02 },
+      ],
+      allowedTickers: ["SPY", "QQQ", "VTV", "IWM", "EFA", "EEM", "AGG", "TLT", "TIPS", "SHY", "BND", "GLD", "VNQ", "XLE"],
+      signalType: "light_rebalance" as const,
     },
   ];
 

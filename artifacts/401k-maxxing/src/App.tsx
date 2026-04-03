@@ -10,6 +10,7 @@ import NewClient from "@/pages/clients/new";
 import EtfsList from "@/pages/etfs/index";
 import RegimesList from "@/pages/regimes/index";
 import SignalsList from "@/pages/signals/index";
+import BacktestPage from "@/pages/backtest/index";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -37,6 +38,9 @@ function Router() {
       </Route>
       <Route path="/signals">
         <Layout><SignalsList /></Layout>
+      </Route>
+      <Route path="/backtest">
+        <Layout><BacktestPage /></Layout>
       </Route>
       <Route>
         <Layout><NotFound /></Layout>

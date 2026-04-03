@@ -614,3 +614,76 @@ export const GetPendingSignalsResponseItem = zod.object({
 export const GetPendingSignalsResponse = zod.array(
   GetPendingSignalsResponseItem,
 );
+
+/**
+ * @summary Run a historical backtest across all recorded regime periods for a client
+ */
+export const RunBacktestParams = zod.object({
+  clientId: zod.coerce.number(),
+});
+
+export const RunBacktestResponse = zod.object({
+  clientId: zod.number(),
+  portfolioName: zod.string(),
+  startDate: zod.coerce.date(),
+  endDate: zod.coerce.date(),
+  initialValue: zod.number(),
+  summary: zod.object({
+    totalReturn: zod.number(),
+    benchmarkReturn: zod.number(),
+    excessReturn: zod.number(),
+    annualizedReturn: zod.number(),
+    annualizedVolatility: zod.number(),
+    sharpeRatio: zod.number(),
+    maxDrawdown: zod.number(),
+    calmarRatio: zod.number(),
+    totalDays: zod.number(),
+    regimeSwitches: zod.number(),
+    bestRegimePeriod: zod.string(),
+    worstRegimePeriod: zod.string(),
+  }),
+  regimePeriods: zod.array(
+    zod.object({
+      regime: zod.string(),
+      startDate: zod.coerce.date(),
+      endDate: zod.coerce.date(),
+      days: zod.number(),
+      periodReturn: zod.number(),
+      benchmarkReturn: zod.number(),
+      excessReturn: zod.number(),
+      confidenceScore: zod.number(),
+      explanation: zod.string(),
+      allocation: zod.array(
+        zod.object({
+          ticker: zod.string(),
+          weight: zod.number(),
+          assetClass: zod.string(),
+        }),
+      ),
+    }),
+  ),
+  dailySeries: zod.array(
+    zod.object({
+      date: zod.coerce.date(),
+      portfolioValue: zod.number(),
+      benchmarkValue: zod.number(),
+      regime: zod.string(),
+      dailyReturn: zod.number(),
+      benchmarkDailyReturn: zod.number(),
+      drawdown: zod.number(),
+    }),
+  ),
+  allocationHistory: zod.array(
+    zod.object({
+      regime: zod.string(),
+      startDate: zod.coerce.date(),
+      weights: zod.array(
+        zod.object({
+          ticker: zod.string(),
+          weight: zod.number(),
+          assetClass: zod.string(),
+        }),
+      ),
+    }),
+  ),
+});
