@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
+import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import ClientsList from "@/pages/clients/index";
 import ClientDetail from "@/pages/clients/detail";
@@ -19,6 +20,9 @@ function Router() {
   return (
     <Switch>
       <Route path="/">
+        <Landing />
+      </Route>
+      <Route path="/dashboard">
         <Layout><Dashboard /></Layout>
       </Route>
       <Route path="/clients">
