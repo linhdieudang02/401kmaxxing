@@ -4,7 +4,7 @@ import { Activity, Users, BarChart3, AlertCircle, LayoutDashboard, FlaskConical 
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/clients", label: "Clients", icon: Users },
   { href: "/signals", label: "Pending Signals", icon: AlertCircle },
   { href: "/etfs", label: "ETF Universe", icon: BarChart3 },
