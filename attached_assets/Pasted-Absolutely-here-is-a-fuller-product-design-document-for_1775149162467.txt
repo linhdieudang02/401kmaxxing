@@ -1,4 +1,3 @@
-Absolutely — here is a fuller **product design document** for **401k-Maxxing**, expanded into a **multi-user portfolio platform** with signals, reports, and email delivery.
 
 # 401k-Maxxing
 

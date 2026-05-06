@@ -7,3 +7,4 @@ export * from "./optimizations";
 export * from "./signals";
 export * from "./performance";
 export * from "./reports";
+export * from "./backtests";

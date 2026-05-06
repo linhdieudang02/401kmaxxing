@@ -6,25 +6,21 @@ import { ArrowRight, TrendingUp } from "lucide-react";
 const SLIDES = [
   {
     text: "Tired of underperforming S&P 500?",
-    sub: "Most portfolios trail the benchmark by 2–4% annually. Regime drift is the silent killer.",
     accent: false,
     color: "text-foreground",
   },
   {
     text: "President's tweets spook your portfolio?",
-    sub: "Headline-driven volatility spikes are regime signals in disguise. React smarter, not faster.",
     accent: false,
     color: "text-foreground",
   },
   {
     text: "Work on the trading floor and can't hold single stock?",
-    sub: "Compliance-friendly ETF portfolios built around your restrictions — automatically rebalanced.",
     accent: false,
     color: "text-foreground",
   },
   {
     text: "Welcome to 401k-maxxing.",
-    sub: "Regime-aware ETF optimization. Institutional-grade portfolio construction for every client.",
     accent: true,
     color: "text-primary",
   },

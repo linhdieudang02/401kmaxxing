@@ -27,6 +27,8 @@ tags:
     description: Portfolio reports
   - name: dashboard
     description: Dashboard summary data
+  - name: backtests
+    description: Historical backtest runs
 
 paths:
   /healthz:
@@ -228,253 +230,10 @@ paths:
                 items:
                   $ref: "#/components/schemas/Holding"
 
-  /clients/{clientId}/allowed-etfs:
-    get:
-      operationId: getClientAllowedEtfs
-      tags: [clients]
-      summary: Get allowed ETFs for a client
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Allowed ETFs
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ClientAllowedEtf"
-    put:
-      operationId: updateClientAllowedEtfs
-      tags: [clients]
-      summary: Update allowed ETFs for a client
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: "#/components/schemas/AllowedEtfItem"
-      responses:
-        "200":
-          description: Updated allowed ETFs
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ClientAllowedEtf"
-
-  /clients/{clientId}/optimizations:
-    get:
-      operationId: getClientOptimizations
-      tags: [optimizations]
-      summary: Get optimization runs for a client
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Optimization runs
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/OptimizationRun"
-    post:
-      operationId: runOptimization
-      tags: [optimizations]
-      summary: Trigger a new optimization run for a client
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "201":
-          description: New optimization run
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/OptimizationRun"
-
-  /clients/{clientId}/signals:
-    get:
-      operationId: getClientSignals
-      tags: [signals]
-      summary: Get rebalance signals for a client
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Rebalance signals
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/RebalanceSignal"
-
-  /clients/{clientId}/performance:
-    get:
-      operationId: getClientPerformance
-      tags: [performance]
-      summary: Get performance snapshots for a client
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Performance snapshots
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/PerformanceSnapshot"
-
-  /clients/{clientId}/reports:
-    get:
-      operationId: getClientReports
-      tags: [reports]
-      summary: Get reports for a client
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Reports
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Report"
-
-  /etfs:
-    get:
-      operationId: listEtfs
-      tags: [etfs]
-      summary: List all ETFs in the universe
-      responses:
-        "200":
-          description: ETF list
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Etf"
-    post:
-      operationId: createEtf
-      tags: [etfs]
-      summary: Add an ETF to the universe
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateEtfBody"
-      responses:
-        "201":
-          description: Created ETF
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Etf"
-
-  /etfs/{etfId}:
-    get:
-      operationId: getEtf
-      tags: [etfs]
-      summary: Get ETF by ID
-      parameters:
-        - name: etfId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: ETF details
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Etf"
-
-  /regimes:
-    get:
-      operationId: listRegimes
-      tags: [regimes]
-      summary: Get historical regime records
-      responses:
-        "200":
-          description: Regime history
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/MarketRegime"
-
-  /regimes/current:
-    get:
-      operationId: getLatestRegime
-      tags: [regimes]
-      summary: Get latest regime record
-      responses:
-        "200":
-          description: Latest regime
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MarketRegime"
-
-  /signals/pending:
-    get:
-      operationId: getPendingSignals
-      tags: [signals]
-      summary: Get all pending rebalance signals across all clients
-      responses:
-        "200":
-          description: Pending signals
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/RebalanceSignalWithClient"
-
   /clients/{clientId}/backtest:
     get:
       operationId: runBacktest
-      tags: [clients]
+      tags: [backtests]
       summary: Run a historical backtest across all recorded regime periods for a client
       parameters:
         - name: clientId
@@ -497,9 +256,10 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
-
+        timestamp:
+          type: string
+          format: date-time
+      required: [status, timestamp]
     ErrorResponse:
       type: object
       properties:
@@ -507,52 +267,7 @@ components:
           type: string
         message:
           type: string
-      required:
-        - error
-        - message
-
-    DashboardSummary:
-      type: object
-      properties:
-        totalClients:
-          type: integer
-        totalPortfolioValue:
-          type: number
-        clientsNeedingRebalance:
-          type: integer
-        currentRegime:
-          type: string
-        regimeConfidence:
-          type: number
-        avgSharpe:
-          type: number
-        pendingSignals:
-          type: integer
-        clientsByRiskProfile:
-          type: array
-          items:
-            $ref: "#/components/schemas/RiskProfileCount"
-      required:
-        - totalClients
-        - totalPortfolioValue
-        - clientsNeedingRebalance
-        - currentRegime
-        - regimeConfidence
-        - avgSharpe
-        - pendingSignals
-        - clientsByRiskProfile
-
-    RiskProfileCount:
-      type: object
-      properties:
-        riskProfile:
-          type: string
-        count:
-          type: integer
-      required:
-        - riskProfile
-        - count
-
+      required: [error, message]
     Client:
       type: object
       properties:
@@ -566,7 +281,6 @@ components:
           type: string
         riskProfile:
           type: string
-          enum: [conservative, moderate, aggressive, very_aggressive]
         riskAversionLambda:
           type: number
         rebalanceThreshold:
@@ -575,7 +289,6 @@ components:
           type: string
         reportFrequency:
           type: string
-          enum: [weekly, monthly, quarterly]
         activeStatus:
           type: boolean
         createdAt:
@@ -593,7 +306,6 @@ components:
         - reportFrequency
         - activeStatus
         - createdAt
-
     CreateClientBody:
       type: object
       properties:
@@ -605,7 +317,6 @@ components:
           type: string
         riskProfile:
           type: string
-          enum: [conservative, moderate, aggressive, very_aggressive]
         riskAversionLambda:
           type: number
         rebalanceThreshold:
@@ -614,7 +325,6 @@ components:
           type: string
         reportFrequency:
           type: string
-          enum: [weekly, monthly, quarterly]
       required:
         - fullName
         - email
@@ -624,7 +334,6 @@ components:
         - rebalanceThreshold
         - benchmark
         - reportFrequency
-
     UpdateClientBody:
       type: object
       properties:
@@ -636,7 +345,6 @@ components:
           type: string
         riskProfile:
           type: string
-          enum: [conservative, moderate, aggressive, very_aggressive]
         riskAversionLambda:
           type: number
         rebalanceThreshold:
@@ -645,98 +353,15 @@ components:
           type: string
         reportFrequency:
           type: string
-          enum: [weekly, monthly, quarterly]
-        activeStatus:
-          type: boolean
-
-    ClientSummary:
-      type: object
-      properties:
-        client:
-          $ref: "#/components/schemas/Client"
-        latestOptimization:
-          $ref: "#/components/schemas/OptimizationRun"
-        latestSignal:
-          $ref: "#/components/schemas/RebalanceSignal"
-        latestPerformance:
-          $ref: "#/components/schemas/PerformanceSnapshot"
-        holdingsCount:
-          type: integer
-        totalValue:
-          type: number
       required:
-        - client
-        - holdingsCount
-        - totalValue
-
-    Etf:
-      type: object
-      properties:
-        id:
-          type: integer
-        ticker:
-          type: string
-        name:
-          type: string
-        assetClass:
-          type: string
-        subAssetClass:
-          type: string
-        expenseRatio:
-          type: number
-        region:
-          type: string
-        style:
-          type: string
-        durationBucket:
-          type: string
-        inflationSensitiveFlag:
-          type: boolean
-        defensiveFlag:
-          type: boolean
-        activeStatus:
-          type: boolean
-      required:
-        - id
-        - ticker
-        - name
-        - assetClass
-        - expenseRatio
-        - inflationSensitiveFlag
-        - defensiveFlag
-        - activeStatus
-
-    CreateEtfBody:
-      type: object
-      properties:
-        ticker:
-          type: string
-        name:
-          type: string
-        assetClass:
-          type: string
-        subAssetClass:
-          type: string
-        expenseRatio:
-          type: number
-        region:
-          type: string
-        style:
-          type: string
-        durationBucket:
-          type: string
-        inflationSensitiveFlag:
-          type: boolean
-        defensiveFlag:
-          type: boolean
-      required:
-        - ticker
-        - name
-        - assetClass
-        - expenseRatio
-        - inflationSensitiveFlag
-        - defensiveFlag
-
+        - fullName
+        - email
+        - portfolioName
+        - riskProfile
+        - riskAversionLambda
+        - rebalanceThreshold
+        - benchmark
+        - reportFrequency
     Holding:
       type: object
       properties:
@@ -769,7 +394,6 @@ components:
         - marketValue
         - weight
         - snapshotDate
-
     UpsertHoldingItem:
       type: object
       properties:
@@ -786,273 +410,6 @@ components:
         - shares
         - marketValue
         - weight
-
-    ClientAllowedEtf:
-      type: object
-      properties:
-        id:
-          type: integer
-        clientId:
-          type: integer
-        etfId:
-          type: integer
-        ticker:
-          type: string
-        etfName:
-          type: string
-        minWeight:
-          type: number
-        maxWeight:
-          type: number
-        preferredFlag:
-          type: boolean
-      required:
-        - id
-        - clientId
-        - etfId
-        - ticker
-        - etfName
-        - minWeight
-        - maxWeight
-        - preferredFlag
-
-    AllowedEtfItem:
-      type: object
-      properties:
-        etfId:
-          type: integer
-        minWeight:
-          type: number
-        maxWeight:
-          type: number
-        preferredFlag:
-          type: boolean
-      required:
-        - etfId
-        - minWeight
-        - maxWeight
-        - preferredFlag
-
-    MarketRegime:
-      type: object
-      properties:
-        id:
-          type: integer
-        date:
-          type: string
-          format: date
-        primaryRegime:
-          type: string
-          enum: [bull_market, bear_market, high_inflation, recession, high_rates, rate_cuts, geopolitical_risk, neutral]
-        secondaryRegime:
-          type: string
-        confidenceScore:
-          type: number
-        explanation:
-          type: string
-      required:
-        - id
-        - date
-        - primaryRegime
-        - confidenceScore
-        - explanation
-
-    OptimizationRun:
-      type: object
-      properties:
-        id:
-          type: integer
-        clientId:
-          type: integer
-        runDate:
-          type: string
-          format: date-time
-        regimeName:
-          type: string
-        expectedReturn:
-          type: number
-        expectedVolatility:
-          type: number
-        expectedSharpe:
-          type: number
-        status:
-          type: string
-          enum: [pending, completed, failed]
-        weights:
-          type: array
-          items:
-            $ref: "#/components/schemas/OptimizedWeight"
-      required:
-        - id
-        - clientId
-        - runDate
-        - regimeName
-        - expectedReturn
-        - expectedVolatility
-        - expectedSharpe
-        - status
-        - weights
-
-    OptimizedWeight:
-      type: object
-      properties:
-        etfId:
-          type: integer
-        ticker:
-          type: string
-        etfName:
-          type: string
-        targetWeight:
-          type: number
-      required:
-        - etfId
-        - ticker
-        - etfName
-        - targetWeight
-
-    RebalanceSignal:
-      type: object
-      properties:
-        id:
-          type: integer
-        clientId:
-          type: integer
-        runId:
-          type: integer
-        signalDate:
-          type: string
-          format: date-time
-        signalType:
-          type: string
-          enum: [no_action, light_rebalance, full_rebalance, defensive_shift]
-        driftScore:
-          type: number
-        requiresAction:
-          type: boolean
-        summaryText:
-          type: string
-        trades:
-          type: array
-          items:
-            $ref: "#/components/schemas/RebalanceTrade"
-      required:
-        - id
-        - clientId
-        - signalDate
-        - signalType
-        - driftScore
-        - requiresAction
-        - summaryText
-        - trades
-
-    RebalanceTrade:
-      type: object
-      properties:
-        id:
-          type: integer
-        etfId:
-          type: integer
-        ticker:
-          type: string
-        etfName:
-          type: string
-        currentWeight:
-          type: number
-        targetWeight:
-          type: number
-        weightDiff:
-          type: number
-        actionType:
-          type: string
-          enum: [buy, sell, hold]
-      required:
-        - id
-        - etfId
-        - ticker
-        - etfName
-        - currentWeight
-        - targetWeight
-        - weightDiff
-        - actionType
-
-    RebalanceSignalWithClient:
-      type: object
-      properties:
-        signal:
-          $ref: "#/components/schemas/RebalanceSignal"
-        clientName:
-          type: string
-        portfolioName:
-          type: string
-      required:
-        - signal
-        - clientName
-        - portfolioName
-
-    PerformanceSnapshot:
-      type: object
-      properties:
-        id:
-          type: integer
-        clientId:
-          type: integer
-        date:
-          type: string
-          format: date
-        portfolioValue:
-          type: number
-        dailyReturn:
-          type: number
-        cumulativeReturn:
-          type: number
-        volatilityRolling:
-          type: number
-        drawdown:
-          type: number
-        benchmarkReturn:
-          type: number
-      required:
-        - id
-        - clientId
-        - date
-        - portfolioValue
-        - dailyReturn
-        - cumulativeReturn
-        - volatilityRolling
-        - drawdown
-        - benchmarkReturn
-
-    Report:
-      type: object
-      properties:
-        id:
-          type: integer
-        clientId:
-          type: integer
-        reportType:
-          type: string
-          enum: [weekly_signal, monthly_report, rebalance_alert]
-        periodStart:
-          type: string
-          format: date
-        periodEnd:
-          type: string
-          format: date
-        generatedAt:
-          type: string
-          format: date-time
-        emailStatus:
-          type: string
-          enum: [pending, sent, failed, skipped]
-      required:
-        - id
-        - clientId
-        - reportType
-        - periodStart
-        - periodEnd
-        - generatedAt
-        - emailStatus
-
     BacktestResult:
       type: object
       properties:
@@ -1062,26 +419,12 @@ components:
           type: string
         startDate:
           type: string
-          format: date
         endDate:
           type: string
-          format: date
         initialValue:
           type: number
         summary:
-          $ref: "#/components/schemas/BacktestSummary"
-        regimePeriods:
-          type: array
-          items:
-            $ref: "#/components/schemas/BacktestRegimePeriod"
-        dailySeries:
-          type: array
-          items:
-            $ref: "#/components/schemas/BacktestDayPoint"
-        allocationHistory:
-          type: array
-          items:
-            $ref: "#/components/schemas/BacktestAllocation"
+          type: object
       required:
         - clientId
         - portfolioName
@@ -1089,144 +432,3 @@ components:
         - endDate
         - initialValue
         - summary
-        - regimePeriods
-        - dailySeries
-        - allocationHistory
-
-    BacktestSummary:
-      type: object
-      properties:
-        totalReturn:
-          type: number
-        benchmarkReturn:
-          type: number
-        excessReturn:
-          type: number
-        annualizedReturn:
-          type: number
-        annualizedVolatility:
-          type: number
-        sharpeRatio:
-          type: number
-        maxDrawdown:
-          type: number
-        calmarRatio:
-          type: number
-        totalDays:
-          type: integer
-        regimeSwitches:
-          type: integer
-        bestRegimePeriod:
-          type: string
-        worstRegimePeriod:
-          type: string
-      required:
-        - totalReturn
-        - benchmarkReturn
-        - excessReturn
-        - annualizedReturn
-        - annualizedVolatility
-        - sharpeRatio
-        - maxDrawdown
-        - calmarRatio
-        - totalDays
-        - regimeSwitches
-        - bestRegimePeriod
-        - worstRegimePeriod
-
-    BacktestRegimePeriod:
-      type: object
-      properties:
-        regime:
-          type: string
-        startDate:
-          type: string
-          format: date
-        endDate:
-          type: string
-          format: date
-        days:
-          type: integer
-        periodReturn:
-          type: number
-        benchmarkReturn:
-          type: number
-        excessReturn:
-          type: number
-        confidenceScore:
-          type: number
-        explanation:
-          type: string
-        allocation:
-          type: array
-          items:
-            $ref: "#/components/schemas/BacktestWeight"
-      required:
-        - regime
-        - startDate
-        - endDate
-        - days
-        - periodReturn
-        - benchmarkReturn
-        - excessReturn
-        - confidenceScore
-        - explanation
-        - allocation
-
-    BacktestWeight:
-      type: object
-      properties:
-        ticker:
-          type: string
-        weight:
-          type: number
-        assetClass:
-          type: string
-      required:
-        - ticker
-        - weight
-        - assetClass
-
-    BacktestDayPoint:
-      type: object
-      properties:
-        date:
-          type: string
-          format: date
-        portfolioValue:
-          type: number
-        benchmarkValue:
-          type: number
-        regime:
-          type: string
-        dailyReturn:
-          type: number
-        benchmarkDailyReturn:
-          type: number
-        drawdown:
-          type: number
-      required:
-        - date
-        - portfolioValue
-        - benchmarkValue
-        - regime
-        - dailyReturn
-        - benchmarkDailyReturn
-        - drawdown
-
-    BacktestAllocation:
-      type: object
-      properties:
-        regime:
-          type: string
-        startDate:
-          type: string
-          format: date
-        weights:
-          type: array
-          items:
-            $ref: "#/components/schemas/BacktestWeight"
-      required:
-        - regime
-        - startDate
-        - weights
