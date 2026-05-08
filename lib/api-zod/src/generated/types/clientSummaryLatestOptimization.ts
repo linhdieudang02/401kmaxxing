@@ -6,9 +6,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface OptimizedWeight {
-  etfId: number;
-  ticker: string;
-  etfName: string;
-  targetWeight: number;
-}
+export type ClientSummaryLatestOptimization = { [key: string]: unknown } | null;

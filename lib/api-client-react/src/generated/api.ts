@@ -17,24 +17,25 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AllowedEtf,
   AllowedEtfItem,
   BacktestResult,
   Client,
-  ClientAllowedEtf,
   ClientSummary,
   CreateClientBody,
   CreateEtfBody,
   DashboardSummary,
   ErrorResponse,
   Etf,
+  EtfRegimePerformance,
   HealthStatus,
   Holding,
   MarketRegime,
   OptimizationRun,
   PerformanceSnapshot,
   RebalanceSignal,
-  RebalanceSignalWithClient,
   Report,
+  RunOptimizationBody,
   UpdateClientBody,
   UpsertHoldingItem,
 } from "./api.schemas";
@@ -953,186 +954,7 @@ export const useUpsertClientHoldings = <
 };
 
 /**
- * @summary Get allowed ETFs for a client
- */
-export const getGetClientAllowedEtfsUrl = (clientId: number) => {
-  return `/api/clients/${clientId}/allowed-etfs`;
-};
-
-export const getClientAllowedEtfs = async (
-  clientId: number,
-  options?: RequestInit,
-): Promise<ClientAllowedEtf[]> => {
-  return customFetch<ClientAllowedEtf[]>(getGetClientAllowedEtfsUrl(clientId), {
-    ...options,
-    method: "GET",
-  });
-};
-
-export const getGetClientAllowedEtfsQueryKey = (clientId: number) => {
-  return [`/api/clients/${clientId}/allowed-etfs`] as const;
-};
-
-export const getGetClientAllowedEtfsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getClientAllowedEtfs>>,
-  TError = ErrorType<unknown>,
->(
-  clientId: number,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getClientAllowedEtfs>>,
-      TError,
-      TData
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getGetClientAllowedEtfsQueryKey(clientId);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof getClientAllowedEtfs>>
-  > = ({ signal }) =>
-    getClientAllowedEtfs(clientId, { signal, ...requestOptions });
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: !!clientId,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof getClientAllowedEtfs>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
-
-export type GetClientAllowedEtfsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getClientAllowedEtfs>>
->;
-export type GetClientAllowedEtfsQueryError = ErrorType<unknown>;
-
-/**
- * @summary Get allowed ETFs for a client
- */
-
-export function useGetClientAllowedEtfs<
-  TData = Awaited<ReturnType<typeof getClientAllowedEtfs>>,
-  TError = ErrorType<unknown>,
->(
-  clientId: number,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getClientAllowedEtfs>>,
-      TError,
-      TData
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetClientAllowedEtfsQueryOptions(clientId, options);
-
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
-
-  return { ...query, queryKey: queryOptions.queryKey };
-}
-
-/**
- * @summary Update allowed ETFs for a client
- */
-export const getUpdateClientAllowedEtfsUrl = (clientId: number) => {
-  return `/api/clients/${clientId}/allowed-etfs`;
-};
-
-export const updateClientAllowedEtfs = async (
-  clientId: number,
-  allowedEtfItem: AllowedEtfItem[],
-  options?: RequestInit,
-): Promise<ClientAllowedEtf[]> => {
-  return customFetch<ClientAllowedEtf[]>(
-    getUpdateClientAllowedEtfsUrl(clientId),
-    {
-      ...options,
-      method: "PUT",
-      headers: { "Content-Type": "application/json", ...options?.headers },
-      body: JSON.stringify(allowedEtfItem),
-    },
-  );
-};
-
-export const getUpdateClientAllowedEtfsMutationOptions = <
-  TError = ErrorType<unknown>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
-    TError,
-    { clientId: number; data: BodyType<AllowedEtfItem[]> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
-  TError,
-  { clientId: number; data: BodyType<AllowedEtfItem[]> },
-  TContext
-> => {
-  const mutationKey = ["updateClientAllowedEtfs"];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
-    { clientId: number; data: BodyType<AllowedEtfItem[]> }
-  > = (props) => {
-    const { clientId, data } = props ?? {};
-
-    return updateClientAllowedEtfs(clientId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type UpdateClientAllowedEtfsMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateClientAllowedEtfs>>
->;
-export type UpdateClientAllowedEtfsMutationBody = BodyType<AllowedEtfItem[]>;
-export type UpdateClientAllowedEtfsMutationError = ErrorType<unknown>;
-
-/**
- * @summary Update allowed ETFs for a client
- */
-export const useUpdateClientAllowedEtfs = <
-  TError = ErrorType<unknown>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
-    TError,
-    { clientId: number; data: BodyType<AllowedEtfItem[]> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
-  TError,
-  { clientId: number; data: BodyType<AllowedEtfItem[]> },
-  TContext
-> => {
-  return useMutation(getUpdateClientAllowedEtfsMutationOptions(options));
-};
-
-/**
- * @summary Get optimization runs for a client
+ * @summary List optimization runs for a client
  */
 export const getGetClientOptimizationsUrl = (clientId: number) => {
   return `/api/clients/${clientId}/optimizations`;
@@ -1197,7 +1019,7 @@ export type GetClientOptimizationsQueryResult = NonNullable<
 export type GetClientOptimizationsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get optimization runs for a client
+ * @summary List optimization runs for a client
  */
 
 export function useGetClientOptimizations<
@@ -1224,7 +1046,7 @@ export function useGetClientOptimizations<
 }
 
 /**
- * @summary Trigger a new optimization run for a client
+ * @summary Run a new portfolio optimization for a client
  */
 export const getRunOptimizationUrl = (clientId: number) => {
   return `/api/clients/${clientId}/optimizations`;
@@ -1232,11 +1054,14 @@ export const getRunOptimizationUrl = (clientId: number) => {
 
 export const runOptimization = async (
   clientId: number,
+  runOptimizationBody: RunOptimizationBody,
   options?: RequestInit,
 ): Promise<OptimizationRun> => {
   return customFetch<OptimizationRun>(getRunOptimizationUrl(clientId), {
     ...options,
     method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(runOptimizationBody),
   });
 };
 
@@ -1247,14 +1072,14 @@ export const getRunOptimizationMutationOptions = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof runOptimization>>,
     TError,
-    { clientId: number },
+    { clientId: number; data: BodyType<RunOptimizationBody> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof runOptimization>>,
   TError,
-  { clientId: number },
+  { clientId: number; data: BodyType<RunOptimizationBody> },
   TContext
 > => {
   const mutationKey = ["runOptimization"];
@@ -1268,11 +1093,11 @@ export const getRunOptimizationMutationOptions = <
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof runOptimization>>,
-    { clientId: number }
+    { clientId: number; data: BodyType<RunOptimizationBody> }
   > = (props) => {
-    const { clientId } = props ?? {};
+    const { clientId, data } = props ?? {};
 
-    return runOptimization(clientId, requestOptions);
+    return runOptimization(clientId, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -1281,11 +1106,11 @@ export const getRunOptimizationMutationOptions = <
 export type RunOptimizationMutationResult = NonNullable<
   Awaited<ReturnType<typeof runOptimization>>
 >;
-
+export type RunOptimizationMutationBody = BodyType<RunOptimizationBody>;
 export type RunOptimizationMutationError = ErrorType<unknown>;
 
 /**
- * @summary Trigger a new optimization run for a client
+ * @summary Run a new portfolio optimization for a client
  */
 export const useRunOptimization = <
   TError = ErrorType<unknown>,
@@ -1294,21 +1119,21 @@ export const useRunOptimization = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof runOptimization>>,
     TError,
-    { clientId: number },
+    { clientId: number; data: BodyType<RunOptimizationBody> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationResult<
   Awaited<ReturnType<typeof runOptimization>>,
   TError,
-  { clientId: number },
+  { clientId: number; data: BodyType<RunOptimizationBody> },
   TContext
 > => {
   return useMutation(getRunOptimizationMutationOptions(options));
 };
 
 /**
- * @summary Get rebalance signals for a client
+ * @summary Get rebalance signal history for a client
  */
 export const getGetClientSignalsUrl = (clientId: number) => {
   return `/api/clients/${clientId}/signals`;
@@ -1369,7 +1194,7 @@ export type GetClientSignalsQueryResult = NonNullable<
 export type GetClientSignalsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get rebalance signals for a client
+ * @summary Get rebalance signal history for a client
  */
 
 export function useGetClientSignals<
@@ -1488,7 +1313,7 @@ export function useGetClientPerformance<
 }
 
 /**
- * @summary Get reports for a client
+ * @summary Get report history for a client
  */
 export const getGetClientReportsUrl = (clientId: number) => {
   return `/api/clients/${clientId}/reports`;
@@ -1549,7 +1374,7 @@ export type GetClientReportsQueryResult = NonNullable<
 export type GetClientReportsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get reports for a client
+ * @summary Get report history for a client
  */
 
 export function useGetClientReports<
@@ -1576,7 +1401,183 @@ export function useGetClientReports<
 }
 
 /**
- * @summary List all ETFs in the universe
+ * @summary Get allowed ETF universe for a client
+ */
+export const getGetClientAllowedEtfsUrl = (clientId: number) => {
+  return `/api/clients/${clientId}/allowed-etfs`;
+};
+
+export const getClientAllowedEtfs = async (
+  clientId: number,
+  options?: RequestInit,
+): Promise<AllowedEtf[]> => {
+  return customFetch<AllowedEtf[]>(getGetClientAllowedEtfsUrl(clientId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetClientAllowedEtfsQueryKey = (clientId: number) => {
+  return [`/api/clients/${clientId}/allowed-etfs`] as const;
+};
+
+export const getGetClientAllowedEtfsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getClientAllowedEtfs>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClientAllowedEtfs>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetClientAllowedEtfsQueryKey(clientId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getClientAllowedEtfs>>
+  > = ({ signal }) =>
+    getClientAllowedEtfs(clientId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!clientId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getClientAllowedEtfs>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetClientAllowedEtfsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getClientAllowedEtfs>>
+>;
+export type GetClientAllowedEtfsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get allowed ETF universe for a client
+ */
+
+export function useGetClientAllowedEtfs<
+  TData = Awaited<ReturnType<typeof getClientAllowedEtfs>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClientAllowedEtfs>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetClientAllowedEtfsQueryOptions(clientId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Replace the allowed ETF universe for a client
+ */
+export const getUpdateClientAllowedEtfsUrl = (clientId: number) => {
+  return `/api/clients/${clientId}/allowed-etfs`;
+};
+
+export const updateClientAllowedEtfs = async (
+  clientId: number,
+  allowedEtfItem: AllowedEtfItem[],
+  options?: RequestInit,
+): Promise<AllowedEtf[]> => {
+  return customFetch<AllowedEtf[]>(getUpdateClientAllowedEtfsUrl(clientId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(allowedEtfItem),
+  });
+};
+
+export const getUpdateClientAllowedEtfsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
+    TError,
+    { clientId: number; data: BodyType<AllowedEtfItem[]> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
+  TError,
+  { clientId: number; data: BodyType<AllowedEtfItem[]> },
+  TContext
+> => {
+  const mutationKey = ["updateClientAllowedEtfs"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
+    { clientId: number; data: BodyType<AllowedEtfItem[]> }
+  > = (props) => {
+    const { clientId, data } = props ?? {};
+
+    return updateClientAllowedEtfs(clientId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateClientAllowedEtfsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateClientAllowedEtfs>>
+>;
+export type UpdateClientAllowedEtfsMutationBody = BodyType<AllowedEtfItem[]>;
+export type UpdateClientAllowedEtfsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Replace the allowed ETF universe for a client
+ */
+export const useUpdateClientAllowedEtfs = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
+    TError,
+    { clientId: number; data: BodyType<AllowedEtfItem[]> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateClientAllowedEtfs>>,
+  TError,
+  { clientId: number; data: BodyType<AllowedEtfItem[]> },
+  TContext
+> => {
+  return useMutation(getUpdateClientAllowedEtfsMutationOptions(options));
+};
+
+/**
+ * @summary List all ETFs
  */
 export const getListEtfsUrl = () => {
   return `/api/etfs`;
@@ -1621,7 +1622,7 @@ export type ListEtfsQueryResult = NonNullable<
 export type ListEtfsQueryError = ErrorType<unknown>;
 
 /**
- * @summary List all ETFs in the universe
+ * @summary List all ETFs
  */
 
 export function useListEtfs<
@@ -1727,7 +1728,7 @@ export const useCreateEtf = <
 };
 
 /**
- * @summary Get ETF by ID
+ * @summary Get an ETF by ID
  */
 export const getGetEtfUrl = (etfId: number) => {
   return `/api/etfs/${etfId}`;
@@ -1749,7 +1750,7 @@ export const getGetEtfQueryKey = (etfId: number) => {
 
 export const getGetEtfQueryOptions = <
   TData = Awaited<ReturnType<typeof getEtf>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorResponse>,
 >(
   etfId: number,
   options?: {
@@ -1776,15 +1777,15 @@ export const getGetEtfQueryOptions = <
 };
 
 export type GetEtfQueryResult = NonNullable<Awaited<ReturnType<typeof getEtf>>>;
-export type GetEtfQueryError = ErrorType<unknown>;
+export type GetEtfQueryError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Get ETF by ID
+ * @summary Get an ETF by ID
  */
 
 export function useGetEtf<
   TData = Awaited<ReturnType<typeof getEtf>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorResponse>,
 >(
   etfId: number,
   options?: {
@@ -1802,7 +1803,7 @@ export function useGetEtf<
 }
 
 /**
- * @summary Get historical regime records
+ * @summary List all market regime records
  */
 export const getListRegimesUrl = () => {
   return `/api/regimes`;
@@ -1853,7 +1854,7 @@ export type ListRegimesQueryResult = NonNullable<
 export type ListRegimesQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get historical regime records
+ * @summary List all market regime records
  */
 
 export function useListRegimes<
@@ -1877,31 +1878,31 @@ export function useListRegimes<
 }
 
 /**
- * @summary Get latest regime record
+ * @summary Get the latest market regime record
  */
-export const getGetLatestRegimeUrl = () => {
+export const getGetCurrentRegimeRecordUrl = () => {
   return `/api/regimes/current`;
 };
 
-export const getLatestRegime = async (
+export const getCurrentRegimeRecord = async (
   options?: RequestInit,
 ): Promise<MarketRegime> => {
-  return customFetch<MarketRegime>(getGetLatestRegimeUrl(), {
+  return customFetch<MarketRegime>(getGetCurrentRegimeRecordUrl(), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetLatestRegimeQueryKey = () => {
+export const getGetCurrentRegimeRecordQueryKey = () => {
   return [`/api/regimes/current`] as const;
 };
 
-export const getGetLatestRegimeQueryOptions = <
-  TData = Awaited<ReturnType<typeof getLatestRegime>>,
+export const getGetCurrentRegimeRecordQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCurrentRegimeRecord>>,
   TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getLatestRegime>>,
+    Awaited<ReturnType<typeof getCurrentRegimeRecord>>,
     TError,
     TData
   >;
@@ -1909,40 +1910,41 @@ export const getGetLatestRegimeQueryOptions = <
 }) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetLatestRegimeQueryKey();
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCurrentRegimeRecordQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getLatestRegime>>> = ({
-    signal,
-  }) => getLatestRegime({ signal, ...requestOptions });
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCurrentRegimeRecord>>
+  > = ({ signal }) => getCurrentRegimeRecord({ signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getLatestRegime>>,
+    Awaited<ReturnType<typeof getCurrentRegimeRecord>>,
     TError,
     TData
   > & { queryKey: QueryKey };
 };
 
-export type GetLatestRegimeQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getLatestRegime>>
+export type GetCurrentRegimeRecordQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCurrentRegimeRecord>>
 >;
-export type GetLatestRegimeQueryError = ErrorType<unknown>;
+export type GetCurrentRegimeRecordQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get latest regime record
+ * @summary Get the latest market regime record
  */
 
-export function useGetLatestRegime<
-  TData = Awaited<ReturnType<typeof getLatestRegime>>,
+export function useGetCurrentRegimeRecord<
+  TData = Awaited<ReturnType<typeof getCurrentRegimeRecord>>,
   TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getLatestRegime>>,
+    Awaited<ReturnType<typeof getCurrentRegimeRecord>>,
     TError,
     TData
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetLatestRegimeQueryOptions(options);
+  const queryOptions = getGetCurrentRegimeRecordQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -1960,8 +1962,8 @@ export const getGetPendingSignalsUrl = () => {
 
 export const getPendingSignals = async (
   options?: RequestInit,
-): Promise<RebalanceSignalWithClient[]> => {
-  return customFetch<RebalanceSignalWithClient[]>(getGetPendingSignalsUrl(), {
+): Promise<RebalanceSignal[]> => {
+  return customFetch<RebalanceSignal[]>(getGetPendingSignalsUrl(), {
     ...options,
     method: "GET",
   });
@@ -2018,6 +2020,98 @@ export function useGetPendingSignals<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetPendingSignalsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get per-regime performance profile for an ETF
+ */
+export const getGetEtfRegimePerformanceUrl = (etfId: number) => {
+  return `/api/etfs/${etfId}/regime-performance`;
+};
+
+export const getEtfRegimePerformance = async (
+  etfId: number,
+  options?: RequestInit,
+): Promise<EtfRegimePerformance> => {
+  return customFetch<EtfRegimePerformance>(
+    getGetEtfRegimePerformanceUrl(etfId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetEtfRegimePerformanceQueryKey = (etfId: number) => {
+  return [`/api/etfs/${etfId}/regime-performance`] as const;
+};
+
+export const getGetEtfRegimePerformanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getEtfRegimePerformance>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  etfId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getEtfRegimePerformance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetEtfRegimePerformanceQueryKey(etfId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getEtfRegimePerformance>>
+  > = ({ signal }) =>
+    getEtfRegimePerformance(etfId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!etfId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getEtfRegimePerformance>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetEtfRegimePerformanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getEtfRegimePerformance>>
+>;
+export type GetEtfRegimePerformanceQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get per-regime performance profile for an ETF
+ */
+
+export function useGetEtfRegimePerformance<
+  TData = Awaited<ReturnType<typeof getEtfRegimePerformance>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  etfId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getEtfRegimePerformance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetEtfRegimePerformanceQueryOptions(etfId, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

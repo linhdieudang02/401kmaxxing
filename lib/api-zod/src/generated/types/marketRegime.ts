@@ -5,13 +5,13 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
-import type { MarketRegimePrimaryRegime } from "./marketRegimePrimaryRegime";
 
 export interface MarketRegime {
   id: number;
-  date: Date;
-  primaryRegime: MarketRegimePrimaryRegime;
-  secondaryRegime?: string;
+  date: string;
+  primaryRegime: string;
+  secondaryRegime?: string | null;
   confidenceScore: number;
   explanation: string;
+  createdAt?: Date;
 }

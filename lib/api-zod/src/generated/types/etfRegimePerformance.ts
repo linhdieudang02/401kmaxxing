@@ -5,9 +5,12 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
+import type { RegimePerformancePeriod } from "./regimePerformancePeriod";
 
-export interface BacktestWeight {
+export interface EtfRegimePerformance {
+  etfId: number;
   ticker: string;
-  weight: number;
+  name: string;
   assetClass: string;
+  regimes: RegimePerformancePeriod[];
 }

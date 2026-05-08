@@ -12,25 +12,18 @@ import * as zod from "zod";
  */
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
+  timestamp: zod.coerce.date(),
 });
 
 /**
  * @summary Get platform-wide dashboard summary
  */
 export const GetDashboardSummaryResponse = zod.object({
-  totalClients: zod.number(),
-  totalPortfolioValue: zod.number(),
-  clientsNeedingRebalance: zod.number(),
+  totalAum: zod.number(),
+  clientCount: zod.number(),
+  pendingSignals: zod.number(),
   currentRegime: zod.string(),
   regimeConfidence: zod.number(),
-  avgSharpe: zod.number(),
-  pendingSignals: zod.number(),
-  clientsByRiskProfile: zod.array(
-    zod.object({
-      riskProfile: zod.string(),
-      count: zod.number(),
-    }),
-  ),
 });
 
 /**
@@ -38,20 +31,12 @@ export const GetDashboardSummaryResponse = zod.object({
  */
 export const GetCurrentRegimeResponse = zod.object({
   id: zod.number(),
-  date: zod.coerce.date(),
-  primaryRegime: zod.enum([
-    "bull_market",
-    "bear_market",
-    "high_inflation",
-    "recession",
-    "high_rates",
-    "rate_cuts",
-    "geopolitical_risk",
-    "neutral",
-  ]),
-  secondaryRegime: zod.string().optional(),
+  date: zod.string(),
+  primaryRegime: zod.string(),
+  secondaryRegime: zod.string().nullish(),
   confidenceScore: zod.number(),
   explanation: zod.string(),
+  createdAt: zod.coerce.date().optional(),
 });
 
 /**
@@ -62,16 +47,11 @@ export const ListClientsResponseItem = zod.object({
   fullName: zod.string(),
   email: zod.string(),
   portfolioName: zod.string(),
-  riskProfile: zod.enum([
-    "conservative",
-    "moderate",
-    "aggressive",
-    "very_aggressive",
-  ]),
+  riskProfile: zod.string(),
   riskAversionLambda: zod.number(),
   rebalanceThreshold: zod.number(),
   benchmark: zod.string(),
-  reportFrequency: zod.enum(["weekly", "monthly", "quarterly"]),
+  reportFrequency: zod.string(),
   activeStatus: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
@@ -84,16 +64,11 @@ export const CreateClientBody = zod.object({
   fullName: zod.string(),
   email: zod.string(),
   portfolioName: zod.string(),
-  riskProfile: zod.enum([
-    "conservative",
-    "moderate",
-    "aggressive",
-    "very_aggressive",
-  ]),
+  riskProfile: zod.string(),
   riskAversionLambda: zod.number(),
   rebalanceThreshold: zod.number(),
   benchmark: zod.string(),
-  reportFrequency: zod.enum(["weekly", "monthly", "quarterly"]),
+  reportFrequency: zod.string(),
 });
 
 /**
@@ -108,16 +83,11 @@ export const GetClientResponse = zod.object({
   fullName: zod.string(),
   email: zod.string(),
   portfolioName: zod.string(),
-  riskProfile: zod.enum([
-    "conservative",
-    "moderate",
-    "aggressive",
-    "very_aggressive",
-  ]),
+  riskProfile: zod.string(),
   riskAversionLambda: zod.number(),
   rebalanceThreshold: zod.number(),
   benchmark: zod.string(),
-  reportFrequency: zod.enum(["weekly", "monthly", "quarterly"]),
+  reportFrequency: zod.string(),
   activeStatus: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
@@ -130,17 +100,14 @@ export const UpdateClientParams = zod.object({
 });
 
 export const UpdateClientBody = zod.object({
-  fullName: zod.string().optional(),
-  email: zod.string().optional(),
-  portfolioName: zod.string().optional(),
-  riskProfile: zod
-    .enum(["conservative", "moderate", "aggressive", "very_aggressive"])
-    .optional(),
-  riskAversionLambda: zod.number().optional(),
-  rebalanceThreshold: zod.number().optional(),
-  benchmark: zod.string().optional(),
-  reportFrequency: zod.enum(["weekly", "monthly", "quarterly"]).optional(),
-  activeStatus: zod.boolean().optional(),
+  fullName: zod.string(),
+  email: zod.string(),
+  portfolioName: zod.string(),
+  riskProfile: zod.string(),
+  riskAversionLambda: zod.number(),
+  rebalanceThreshold: zod.number(),
+  benchmark: zod.string(),
+  reportFrequency: zod.string(),
 });
 
 export const UpdateClientResponse = zod.object({
@@ -148,16 +115,11 @@ export const UpdateClientResponse = zod.object({
   fullName: zod.string(),
   email: zod.string(),
   portfolioName: zod.string(),
-  riskProfile: zod.enum([
-    "conservative",
-    "moderate",
-    "aggressive",
-    "very_aggressive",
-  ]),
+  riskProfile: zod.string(),
   riskAversionLambda: zod.number(),
   rebalanceThreshold: zod.number(),
   benchmark: zod.string(),
-  reportFrequency: zod.enum(["weekly", "monthly", "quarterly"]),
+  reportFrequency: zod.string(),
   activeStatus: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
@@ -177,88 +139,13 @@ export const GetClientSummaryParams = zod.object({
 });
 
 export const GetClientSummaryResponse = zod.object({
-  client: zod.object({
-    id: zod.number(),
-    fullName: zod.string(),
-    email: zod.string(),
-    portfolioName: zod.string(),
-    riskProfile: zod.enum([
-      "conservative",
-      "moderate",
-      "aggressive",
-      "very_aggressive",
-    ]),
-    riskAversionLambda: zod.number(),
-    rebalanceThreshold: zod.number(),
-    benchmark: zod.string(),
-    reportFrequency: zod.enum(["weekly", "monthly", "quarterly"]),
-    activeStatus: zod.boolean(),
-    createdAt: zod.coerce.date(),
-  }),
-  latestOptimization: zod
-    .object({
-      id: zod.number(),
-      clientId: zod.number(),
-      runDate: zod.coerce.date(),
-      regimeName: zod.string(),
-      expectedReturn: zod.number(),
-      expectedVolatility: zod.number(),
-      expectedSharpe: zod.number(),
-      status: zod.enum(["pending", "completed", "failed"]),
-      weights: zod.array(
-        zod.object({
-          etfId: zod.number(),
-          ticker: zod.string(),
-          etfName: zod.string(),
-          targetWeight: zod.number(),
-        }),
-      ),
-    })
-    .optional(),
-  latestSignal: zod
-    .object({
-      id: zod.number(),
-      clientId: zod.number(),
-      runId: zod.number().optional(),
-      signalDate: zod.coerce.date(),
-      signalType: zod.enum([
-        "no_action",
-        "light_rebalance",
-        "full_rebalance",
-        "defensive_shift",
-      ]),
-      driftScore: zod.number(),
-      requiresAction: zod.boolean(),
-      summaryText: zod.string(),
-      trades: zod.array(
-        zod.object({
-          id: zod.number(),
-          etfId: zod.number(),
-          ticker: zod.string(),
-          etfName: zod.string(),
-          currentWeight: zod.number(),
-          targetWeight: zod.number(),
-          weightDiff: zod.number(),
-          actionType: zod.enum(["buy", "sell", "hold"]),
-        }),
-      ),
-    })
-    .optional(),
-  latestPerformance: zod
-    .object({
-      id: zod.number(),
-      clientId: zod.number(),
-      date: zod.coerce.date(),
-      portfolioValue: zod.number(),
-      dailyReturn: zod.number(),
-      cumulativeReturn: zod.number(),
-      volatilityRolling: zod.number(),
-      drawdown: zod.number(),
-      benchmarkReturn: zod.number(),
-    })
-    .optional(),
-  holdingsCount: zod.number(),
-  totalValue: zod.number(),
+  clientId: zod.number(),
+  fullName: zod.string(),
+  portfolioName: zod.string(),
+  riskProfile: zod.string(),
+  latestOptimization: zod.object({}).passthrough().nullish(),
+  latestSignal: zod.object({}).passthrough().nullish(),
+  latestPerformance: zod.object({}).passthrough().nullish(),
 });
 
 /**
@@ -314,59 +201,7 @@ export const UpsertClientHoldingsResponse = zod.array(
 );
 
 /**
- * @summary Get allowed ETFs for a client
- */
-export const GetClientAllowedEtfsParams = zod.object({
-  clientId: zod.coerce.number(),
-});
-
-export const GetClientAllowedEtfsResponseItem = zod.object({
-  id: zod.number(),
-  clientId: zod.number(),
-  etfId: zod.number(),
-  ticker: zod.string(),
-  etfName: zod.string(),
-  minWeight: zod.number(),
-  maxWeight: zod.number(),
-  preferredFlag: zod.boolean(),
-});
-export const GetClientAllowedEtfsResponse = zod.array(
-  GetClientAllowedEtfsResponseItem,
-);
-
-/**
- * @summary Update allowed ETFs for a client
- */
-export const UpdateClientAllowedEtfsParams = zod.object({
-  clientId: zod.coerce.number(),
-});
-
-export const UpdateClientAllowedEtfsBodyItem = zod.object({
-  etfId: zod.number(),
-  minWeight: zod.number(),
-  maxWeight: zod.number(),
-  preferredFlag: zod.boolean(),
-});
-export const UpdateClientAllowedEtfsBody = zod.array(
-  UpdateClientAllowedEtfsBodyItem,
-);
-
-export const UpdateClientAllowedEtfsResponseItem = zod.object({
-  id: zod.number(),
-  clientId: zod.number(),
-  etfId: zod.number(),
-  ticker: zod.string(),
-  etfName: zod.string(),
-  minWeight: zod.number(),
-  maxWeight: zod.number(),
-  preferredFlag: zod.boolean(),
-});
-export const UpdateClientAllowedEtfsResponse = zod.array(
-  UpdateClientAllowedEtfsResponseItem,
-);
-
-/**
- * @summary Get optimization runs for a client
+ * @summary List optimization runs for a client
  */
 export const GetClientOptimizationsParams = zod.object({
   clientId: zod.coerce.number(),
@@ -375,14 +210,15 @@ export const GetClientOptimizationsParams = zod.object({
 export const GetClientOptimizationsResponseItem = zod.object({
   id: zod.number(),
   clientId: zod.number(),
-  runDate: zod.coerce.date(),
+  runDate: zod.string(),
   regimeName: zod.string(),
   expectedReturn: zod.number(),
   expectedVolatility: zod.number(),
   expectedSharpe: zod.number(),
-  status: zod.enum(["pending", "completed", "failed"]),
+  status: zod.string(),
   weights: zod.array(
     zod.object({
+      id: zod.number(),
       etfId: zod.number(),
       ticker: zod.string(),
       etfName: zod.string(),
@@ -395,14 +231,18 @@ export const GetClientOptimizationsResponse = zod.array(
 );
 
 /**
- * @summary Trigger a new optimization run for a client
+ * @summary Run a new portfolio optimization for a client
  */
 export const RunOptimizationParams = zod.object({
   clientId: zod.coerce.number(),
 });
 
+export const RunOptimizationBody = zod.object({
+  clientId: zod.number(),
+});
+
 /**
- * @summary Get rebalance signals for a client
+ * @summary Get rebalance signal history for a client
  */
 export const GetClientSignalsParams = zod.object({
   clientId: zod.coerce.number(),
@@ -411,29 +251,26 @@ export const GetClientSignalsParams = zod.object({
 export const GetClientSignalsResponseItem = zod.object({
   id: zod.number(),
   clientId: zod.number(),
-  runId: zod.number().optional(),
-  signalDate: zod.coerce.date(),
-  signalType: zod.enum([
-    "no_action",
-    "light_rebalance",
-    "full_rebalance",
-    "defensive_shift",
-  ]),
+  runId: zod.number().nullish(),
+  signalDate: zod.string(),
+  signalType: zod.string(),
   driftScore: zod.number(),
   requiresAction: zod.boolean(),
-  summaryText: zod.string(),
-  trades: zod.array(
-    zod.object({
-      id: zod.number(),
-      etfId: zod.number(),
-      ticker: zod.string(),
-      etfName: zod.string(),
-      currentWeight: zod.number(),
-      targetWeight: zod.number(),
-      weightDiff: zod.number(),
-      actionType: zod.enum(["buy", "sell", "hold"]),
-    }),
-  ),
+  summaryText: zod.string().nullish(),
+  trades: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        etfId: zod.number(),
+        ticker: zod.string(),
+        etfName: zod.string(),
+        currentWeight: zod.number(),
+        targetWeight: zod.number(),
+        weightDiff: zod.number(),
+        actionType: zod.string(),
+      }),
+    )
+    .optional(),
 });
 export const GetClientSignalsResponse = zod.array(GetClientSignalsResponseItem);
 
@@ -447,20 +284,20 @@ export const GetClientPerformanceParams = zod.object({
 export const GetClientPerformanceResponseItem = zod.object({
   id: zod.number(),
   clientId: zod.number(),
-  date: zod.coerce.date(),
+  date: zod.string(),
   portfolioValue: zod.number(),
   dailyReturn: zod.number(),
   cumulativeReturn: zod.number(),
-  volatilityRolling: zod.number(),
+  volatilityRolling: zod.number().nullish(),
   drawdown: zod.number(),
-  benchmarkReturn: zod.number(),
+  benchmarkReturn: zod.number().nullish(),
 });
 export const GetClientPerformanceResponse = zod.array(
   GetClientPerformanceResponseItem,
 );
 
 /**
- * @summary Get reports for a client
+ * @summary Get report history for a client
  */
 export const GetClientReportsParams = zod.object({
   clientId: zod.coerce.number(),
@@ -469,27 +306,68 @@ export const GetClientReportsParams = zod.object({
 export const GetClientReportsResponseItem = zod.object({
   id: zod.number(),
   clientId: zod.number(),
-  reportType: zod.enum(["weekly_signal", "monthly_report", "rebalance_alert"]),
-  periodStart: zod.coerce.date(),
-  periodEnd: zod.coerce.date(),
-  generatedAt: zod.coerce.date(),
-  emailStatus: zod.enum(["pending", "sent", "failed", "skipped"]),
+  reportType: zod.string(),
+  periodStart: zod.string(),
+  periodEnd: zod.string(),
+  generatedAt: zod.string(),
+  emailStatus: zod.string(),
 });
 export const GetClientReportsResponse = zod.array(GetClientReportsResponseItem);
 
 /**
- * @summary List all ETFs in the universe
+ * @summary Get allowed ETF universe for a client
+ */
+export const GetClientAllowedEtfsParams = zod.object({
+  clientId: zod.coerce.number(),
+});
+
+export const GetClientAllowedEtfsResponseItem = zod.object({
+  etfId: zod.number(),
+  minWeight: zod.number().nullish(),
+  maxWeight: zod.number().nullish(),
+});
+export const GetClientAllowedEtfsResponse = zod.array(
+  GetClientAllowedEtfsResponseItem,
+);
+
+/**
+ * @summary Replace the allowed ETF universe for a client
+ */
+export const UpdateClientAllowedEtfsParams = zod.object({
+  clientId: zod.coerce.number(),
+});
+
+export const UpdateClientAllowedEtfsBodyItem = zod.object({
+  etfId: zod.number(),
+  minWeight: zod.number().optional(),
+  maxWeight: zod.number().optional(),
+});
+export const UpdateClientAllowedEtfsBody = zod.array(
+  UpdateClientAllowedEtfsBodyItem,
+);
+
+export const UpdateClientAllowedEtfsResponseItem = zod.object({
+  etfId: zod.number(),
+  minWeight: zod.number().nullish(),
+  maxWeight: zod.number().nullish(),
+});
+export const UpdateClientAllowedEtfsResponse = zod.array(
+  UpdateClientAllowedEtfsResponseItem,
+);
+
+/**
+ * @summary List all ETFs
  */
 export const ListEtfsResponseItem = zod.object({
   id: zod.number(),
   ticker: zod.string(),
   name: zod.string(),
   assetClass: zod.string(),
-  subAssetClass: zod.string().optional(),
+  subAssetClass: zod.string().nullish(),
   expenseRatio: zod.number(),
-  region: zod.string().optional(),
-  style: zod.string().optional(),
-  durationBucket: zod.string().optional(),
+  region: zod.string().nullish(),
+  style: zod.string().nullish(),
+  durationBucket: zod.string().nullish(),
   inflationSensitiveFlag: zod.boolean(),
   defensiveFlag: zod.boolean(),
   activeStatus: zod.boolean(),
@@ -508,12 +386,12 @@ export const CreateEtfBody = zod.object({
   region: zod.string().optional(),
   style: zod.string().optional(),
   durationBucket: zod.string().optional(),
-  inflationSensitiveFlag: zod.boolean(),
-  defensiveFlag: zod.boolean(),
+  inflationSensitiveFlag: zod.boolean().optional(),
+  defensiveFlag: zod.boolean().optional(),
 });
 
 /**
- * @summary Get ETF by ID
+ * @summary Get an ETF by ID
  */
 export const GetEtfParams = zod.object({
   etfId: zod.coerce.number(),
@@ -524,78 +402,57 @@ export const GetEtfResponse = zod.object({
   ticker: zod.string(),
   name: zod.string(),
   assetClass: zod.string(),
-  subAssetClass: zod.string().optional(),
+  subAssetClass: zod.string().nullish(),
   expenseRatio: zod.number(),
-  region: zod.string().optional(),
-  style: zod.string().optional(),
-  durationBucket: zod.string().optional(),
+  region: zod.string().nullish(),
+  style: zod.string().nullish(),
+  durationBucket: zod.string().nullish(),
   inflationSensitiveFlag: zod.boolean(),
   defensiveFlag: zod.boolean(),
   activeStatus: zod.boolean(),
 });
 
 /**
- * @summary Get historical regime records
+ * @summary List all market regime records
  */
 export const ListRegimesResponseItem = zod.object({
   id: zod.number(),
-  date: zod.coerce.date(),
-  primaryRegime: zod.enum([
-    "bull_market",
-    "bear_market",
-    "high_inflation",
-    "recession",
-    "high_rates",
-    "rate_cuts",
-    "geopolitical_risk",
-    "neutral",
-  ]),
-  secondaryRegime: zod.string().optional(),
+  date: zod.string(),
+  primaryRegime: zod.string(),
+  secondaryRegime: zod.string().nullish(),
   confidenceScore: zod.number(),
   explanation: zod.string(),
+  createdAt: zod.coerce.date().optional(),
 });
 export const ListRegimesResponse = zod.array(ListRegimesResponseItem);
 
 /**
- * @summary Get latest regime record
+ * @summary Get the latest market regime record
  */
-export const GetLatestRegimeResponse = zod.object({
+export const GetCurrentRegimeRecordResponse = zod.object({
   id: zod.number(),
-  date: zod.coerce.date(),
-  primaryRegime: zod.enum([
-    "bull_market",
-    "bear_market",
-    "high_inflation",
-    "recession",
-    "high_rates",
-    "rate_cuts",
-    "geopolitical_risk",
-    "neutral",
-  ]),
-  secondaryRegime: zod.string().optional(),
+  date: zod.string(),
+  primaryRegime: zod.string(),
+  secondaryRegime: zod.string().nullish(),
   confidenceScore: zod.number(),
   explanation: zod.string(),
+  createdAt: zod.coerce.date().optional(),
 });
 
 /**
  * @summary Get all pending rebalance signals across all clients
  */
 export const GetPendingSignalsResponseItem = zod.object({
-  signal: zod.object({
-    id: zod.number(),
-    clientId: zod.number(),
-    runId: zod.number().optional(),
-    signalDate: zod.coerce.date(),
-    signalType: zod.enum([
-      "no_action",
-      "light_rebalance",
-      "full_rebalance",
-      "defensive_shift",
-    ]),
-    driftScore: zod.number(),
-    requiresAction: zod.boolean(),
-    summaryText: zod.string(),
-    trades: zod.array(
+  id: zod.number(),
+  clientId: zod.number(),
+  runId: zod.number().nullish(),
+  signalDate: zod.string(),
+  signalType: zod.string(),
+  driftScore: zod.number(),
+  requiresAction: zod.boolean(),
+  summaryText: zod.string().nullish(),
+  trades: zod
+    .array(
       zod.object({
         id: zod.number(),
         etfId: zod.number(),
@@ -604,16 +461,40 @@ export const GetPendingSignalsResponseItem = zod.object({
         currentWeight: zod.number(),
         targetWeight: zod.number(),
         weightDiff: zod.number(),
-        actionType: zod.enum(["buy", "sell", "hold"]),
+        actionType: zod.string(),
       }),
-    ),
-  }),
-  clientName: zod.string(),
-  portfolioName: zod.string(),
+    )
+    .optional(),
 });
 export const GetPendingSignalsResponse = zod.array(
   GetPendingSignalsResponseItem,
 );
+
+/**
+ * @summary Get per-regime performance profile for an ETF
+ */
+export const GetEtfRegimePerformanceParams = zod.object({
+  etfId: zod.coerce.number(),
+});
+
+export const GetEtfRegimePerformanceResponse = zod.object({
+  etfId: zod.number(),
+  ticker: zod.string(),
+  name: zod.string(),
+  assetClass: zod.string(),
+  regimes: zod.array(
+    zod.object({
+      regime: zod.string(),
+      label: zod.string(),
+      expectedReturn: zod.number(),
+      volatility: zod.number(),
+      sharpeRatio: zod.number(),
+      maxDrawdown: zod.number(),
+      role: zod.string(),
+      sentiment: zod.string(),
+    }),
+  ),
+});
 
 /**
  * @summary Run a historical backtest across all recorded regime periods for a client
@@ -625,65 +506,8 @@ export const RunBacktestParams = zod.object({
 export const RunBacktestResponse = zod.object({
   clientId: zod.number(),
   portfolioName: zod.string(),
-  startDate: zod.coerce.date(),
-  endDate: zod.coerce.date(),
+  startDate: zod.string(),
+  endDate: zod.string(),
   initialValue: zod.number(),
-  summary: zod.object({
-    totalReturn: zod.number(),
-    benchmarkReturn: zod.number(),
-    excessReturn: zod.number(),
-    annualizedReturn: zod.number(),
-    annualizedVolatility: zod.number(),
-    sharpeRatio: zod.number(),
-    maxDrawdown: zod.number(),
-    calmarRatio: zod.number(),
-    totalDays: zod.number(),
-    regimeSwitches: zod.number(),
-    bestRegimePeriod: zod.string(),
-    worstRegimePeriod: zod.string(),
-  }),
-  regimePeriods: zod.array(
-    zod.object({
-      regime: zod.string(),
-      startDate: zod.coerce.date(),
-      endDate: zod.coerce.date(),
-      days: zod.number(),
-      periodReturn: zod.number(),
-      benchmarkReturn: zod.number(),
-      excessReturn: zod.number(),
-      confidenceScore: zod.number(),
-      explanation: zod.string(),
-      allocation: zod.array(
-        zod.object({
-          ticker: zod.string(),
-          weight: zod.number(),
-          assetClass: zod.string(),
-        }),
-      ),
-    }),
-  ),
-  dailySeries: zod.array(
-    zod.object({
-      date: zod.coerce.date(),
-      portfolioValue: zod.number(),
-      benchmarkValue: zod.number(),
-      regime: zod.string(),
-      dailyReturn: zod.number(),
-      benchmarkDailyReturn: zod.number(),
-      drawdown: zod.number(),
-    }),
-  ),
-  allocationHistory: zod.array(
-    zod.object({
-      regime: zod.string(),
-      startDate: zod.coerce.date(),
-      weights: zod.array(
-        zod.object({
-          ticker: zod.string(),
-          weight: zod.number(),
-          assetClass: zod.string(),
-        }),
-      ),
-    }),
-  ),
+  summary: zod.object({}).passthrough(),
 });

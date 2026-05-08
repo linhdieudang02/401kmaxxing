@@ -6,13 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface ClientAllowedEtf {
+export interface OptimizationWeight {
   id: number;
-  clientId: number;
   etfId: number;
   ticker: string;
   etfName: string;
-  minWeight: number;
-  maxWeight: number;
-  preferredFlag: boolean;
+  targetWeight: number;
 }

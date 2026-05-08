@@ -9,6 +9,7 @@ import ClientsList from "@/pages/clients/index";
 import ClientDetail from "@/pages/clients/detail";
 import NewClient from "@/pages/clients/new";
 import EtfsList from "@/pages/etfs/index";
+import EtfDetail from "@/pages/etfs/detail";
 import RegimesList from "@/pages/regimes/index";
 import SignalsList from "@/pages/signals/index";
 import BacktestPage from "@/pages/backtest/index";
@@ -36,6 +37,9 @@ function Router() {
       </Route>
       <Route path="/etfs">
         <Layout><EtfsList /></Layout>
+      </Route>
+      <Route path="/etfs/:etfId">
+        <Layout><EtfDetail /></Layout>
       </Route>
       <Route path="/regimes">
         <Layout><RegimesList /></Layout>

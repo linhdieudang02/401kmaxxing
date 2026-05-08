@@ -5,17 +5,14 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
-import type { UpdateClientBodyReportFrequency } from "./updateClientBodyReportFrequency";
-import type { UpdateClientBodyRiskProfile } from "./updateClientBodyRiskProfile";
 
 export interface UpdateClientBody {
-  fullName?: string;
-  email?: string;
-  portfolioName?: string;
-  riskProfile?: UpdateClientBodyRiskProfile;
-  riskAversionLambda?: number;
-  rebalanceThreshold?: number;
-  benchmark?: string;
-  reportFrequency?: UpdateClientBodyReportFrequency;
-  activeStatus?: boolean;
+  fullName: string;
+  email: string;
+  portfolioName: string;
+  riskProfile: string;
+  riskAversionLambda: number;
+  rebalanceThreshold: number;
+  benchmark: string;
+  reportFrequency: string;
 }

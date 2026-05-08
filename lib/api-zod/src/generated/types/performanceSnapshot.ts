@@ -9,11 +9,11 @@
 export interface PerformanceSnapshot {
   id: number;
   clientId: number;
-  date: Date;
+  date: string;
   portfolioValue: number;
   dailyReturn: number;
   cumulativeReturn: number;
-  volatilityRolling: number;
+  volatilityRolling?: number | null;
   drawdown: number;
-  benchmarkReturn: number;
+  benchmarkReturn?: number | null;
 }

@@ -230,6 +230,286 @@ paths:
                 items:
                   $ref: "#/components/schemas/Holding"
 
+  /clients/{clientId}/optimizations:
+    get:
+      operationId: getClientOptimizations
+      tags: [optimizations]
+      summary: List optimization runs for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Optimization runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OptimizationRun"
+    post:
+      operationId: runOptimization
+      tags: [optimizations]
+      summary: Run a new portfolio optimization for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunOptimizationBody"
+      responses:
+        "201":
+          description: New optimization run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptimizationRun"
+
+  /clients/{clientId}/signals:
+    get:
+      operationId: getClientSignals
+      tags: [signals]
+      summary: Get rebalance signal history for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Signal list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RebalanceSignal"
+
+  /clients/{clientId}/performance:
+    get:
+      operationId: getClientPerformance
+      tags: [performance]
+      summary: Get performance snapshots for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Performance snapshots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PerformanceSnapshot"
+
+  /clients/{clientId}/reports:
+    get:
+      operationId: getClientReports
+      tags: [reports]
+      summary: Get report history for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reports list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+
+  /clients/{clientId}/allowed-etfs:
+    get:
+      operationId: getClientAllowedEtfs
+      tags: [clients]
+      summary: Get allowed ETF universe for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Allowed ETFs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AllowedEtf"
+    put:
+      operationId: updateClientAllowedEtfs
+      tags: [clients]
+      summary: Replace the allowed ETF universe for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/AllowedEtfItem"
+      responses:
+        "200":
+          description: Updated allowed ETFs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AllowedEtf"
+
+  /etfs:
+    get:
+      operationId: listEtfs
+      tags: [etfs]
+      summary: List all ETFs
+      responses:
+        "200":
+          description: ETF list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Etf"
+    post:
+      operationId: createEtf
+      tags: [etfs]
+      summary: Add an ETF to the universe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEtfBody"
+      responses:
+        "201":
+          description: Created ETF
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Etf"
+
+  /etfs/{etfId}:
+    get:
+      operationId: getEtf
+      tags: [etfs]
+      summary: Get an ETF by ID
+      parameters:
+        - name: etfId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ETF detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Etf"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /regimes:
+    get:
+      operationId: listRegimes
+      tags: [regimes]
+      summary: List all market regime records
+      responses:
+        "200":
+          description: Regime history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketRegime"
+
+  /regimes/current:
+    get:
+      operationId: getCurrentRegimeRecord
+      tags: [regimes]
+      summary: Get the latest market regime record
+      responses:
+        "200":
+          description: Current regime
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketRegime"
+
+  /signals/pending:
+    get:
+      operationId: getPendingSignals
+      tags: [signals]
+      summary: Get all pending rebalance signals across all clients
+      responses:
+        "200":
+          description: Pending signals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RebalanceSignal"
+
+  /etfs/{etfId}/regime-performance:
+    get:
+      operationId: getEtfRegimePerformance
+      tags: [etfs]
+      summary: Get per-regime performance profile for an ETF
+      parameters:
+        - name: etfId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ETF regime performance profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EtfRegimePerformance"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /clients/{clientId}/backtest:
     get:
       operationId: runBacktest
@@ -410,6 +690,307 @@ components:
         - shares
         - marketValue
         - weight
+    Etf:
+      type: object
+      properties:
+        id:
+          type: integer
+        ticker:
+          type: string
+        name:
+          type: string
+        assetClass:
+          type: string
+        subAssetClass:
+          type: string
+          nullable: true
+        expenseRatio:
+          type: number
+        region:
+          type: string
+          nullable: true
+        style:
+          type: string
+          nullable: true
+        durationBucket:
+          type: string
+          nullable: true
+        inflationSensitiveFlag:
+          type: boolean
+        defensiveFlag:
+          type: boolean
+        activeStatus:
+          type: boolean
+      required: [id, ticker, name, assetClass, expenseRatio, inflationSensitiveFlag, defensiveFlag, activeStatus]
+    CreateEtfBody:
+      type: object
+      properties:
+        ticker:
+          type: string
+        name:
+          type: string
+        assetClass:
+          type: string
+        subAssetClass:
+          type: string
+        expenseRatio:
+          type: number
+        region:
+          type: string
+        style:
+          type: string
+        durationBucket:
+          type: string
+        inflationSensitiveFlag:
+          type: boolean
+        defensiveFlag:
+          type: boolean
+      required: [ticker, name, assetClass, expenseRatio]
+    MarketRegime:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        primaryRegime:
+          type: string
+        secondaryRegime:
+          type: string
+          nullable: true
+        confidenceScore:
+          type: number
+        explanation:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, date, primaryRegime, confidenceScore, explanation]
+    DashboardSummary:
+      type: object
+      properties:
+        totalAum:
+          type: number
+        clientCount:
+          type: integer
+        pendingSignals:
+          type: integer
+        currentRegime:
+          type: string
+        regimeConfidence:
+          type: number
+      required: [totalAum, clientCount, pendingSignals, currentRegime, regimeConfidence]
+    ClientSummary:
+      type: object
+      properties:
+        clientId:
+          type: integer
+        fullName:
+          type: string
+        portfolioName:
+          type: string
+        riskProfile:
+          type: string
+        latestOptimization:
+          type: object
+          nullable: true
+        latestSignal:
+          type: object
+          nullable: true
+        latestPerformance:
+          type: object
+          nullable: true
+      required: [clientId, fullName, portfolioName, riskProfile]
+    OptimizationWeight:
+      type: object
+      properties:
+        id:
+          type: integer
+        etfId:
+          type: integer
+        ticker:
+          type: string
+        etfName:
+          type: string
+        targetWeight:
+          type: number
+      required: [id, etfId, ticker, etfName, targetWeight]
+    OptimizationRun:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+        runDate:
+          type: string
+        regimeName:
+          type: string
+        expectedReturn:
+          type: number
+        expectedVolatility:
+          type: number
+        expectedSharpe:
+          type: number
+        status:
+          type: string
+        weights:
+          type: array
+          items:
+            $ref: "#/components/schemas/OptimizationWeight"
+      required: [id, clientId, runDate, regimeName, expectedReturn, expectedVolatility, expectedSharpe, status, weights]
+    RunOptimizationBody:
+      type: object
+      properties:
+        clientId:
+          type: integer
+      required: [clientId]
+    RebalanceTrade:
+      type: object
+      properties:
+        id:
+          type: integer
+        etfId:
+          type: integer
+        ticker:
+          type: string
+        etfName:
+          type: string
+        currentWeight:
+          type: number
+        targetWeight:
+          type: number
+        weightDiff:
+          type: number
+        actionType:
+          type: string
+      required: [id, etfId, ticker, etfName, currentWeight, targetWeight, weightDiff, actionType]
+    RebalanceSignal:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+        runId:
+          type: integer
+          nullable: true
+        signalDate:
+          type: string
+        signalType:
+          type: string
+        driftScore:
+          type: number
+        requiresAction:
+          type: boolean
+        summaryText:
+          type: string
+          nullable: true
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/RebalanceTrade"
+      required: [id, clientId, signalDate, signalType, driftScore, requiresAction]
+    PerformanceSnapshot:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+        date:
+          type: string
+        portfolioValue:
+          type: number
+        dailyReturn:
+          type: number
+        cumulativeReturn:
+          type: number
+        volatilityRolling:
+          type: number
+          nullable: true
+        drawdown:
+          type: number
+        benchmarkReturn:
+          type: number
+          nullable: true
+      required: [id, clientId, date, portfolioValue, dailyReturn, cumulativeReturn, drawdown]
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+        reportType:
+          type: string
+        periodStart:
+          type: string
+        periodEnd:
+          type: string
+        generatedAt:
+          type: string
+        emailStatus:
+          type: string
+      required: [id, clientId, reportType, periodStart, periodEnd, generatedAt, emailStatus]
+    AllowedEtf:
+      type: object
+      properties:
+        etfId:
+          type: integer
+        minWeight:
+          type: number
+          nullable: true
+        maxWeight:
+          type: number
+          nullable: true
+      required: [etfId]
+    AllowedEtfItem:
+      type: object
+      properties:
+        etfId:
+          type: integer
+        minWeight:
+          type: number
+        maxWeight:
+          type: number
+      required: [etfId]
+    EtfRegimePerformance:
+      type: object
+      properties:
+        etfId:
+          type: integer
+        ticker:
+          type: string
+        name:
+          type: string
+        assetClass:
+          type: string
+        regimes:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegimePerformancePeriod"
+      required: [etfId, ticker, name, assetClass, regimes]
+    RegimePerformancePeriod:
+      type: object
+      properties:
+        regime:
+          type: string
+        label:
+          type: string
+        expectedReturn:
+          type: number
+        volatility:
+          type: number
+        sharpeRatio:
+          type: number
+        maxDrawdown:
+          type: number
+        role:
+          type: string
+        sentiment:
+          type: string
+      required: [regime, label, expectedReturn, volatility, sharpeRatio, maxDrawdown, role, sentiment]
     BacktestResult:
       type: object
       properties:

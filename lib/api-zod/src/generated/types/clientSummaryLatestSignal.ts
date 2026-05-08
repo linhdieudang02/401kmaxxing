@@ -6,7 +6,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface RiskProfileCount {
-  riskProfile: string;
-  count: number;
-}
+export type ClientSummaryLatestSignal = { [key: string]: unknown } | null;

@@ -5,17 +5,16 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
-import type { RebalanceSignalSignalType } from "./rebalanceSignalSignalType";
 import type { RebalanceTrade } from "./rebalanceTrade";
 
 export interface RebalanceSignal {
   id: number;
   clientId: number;
-  runId?: number;
-  signalDate: Date;
-  signalType: RebalanceSignalSignalType;
+  runId?: number | null;
+  signalDate: string;
+  signalType: string;
   driftScore: number;
   requiresAction: boolean;
-  summaryText: string;
-  trades: RebalanceTrade[];
+  summaryText?: string | null;
+  trades?: RebalanceTrade[];
 }

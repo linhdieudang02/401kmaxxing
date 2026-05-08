@@ -7,6 +7,7 @@
  */
 export interface HealthStatus {
   status: string;
+  timestamp: string;
 }
 
 export interface ErrorResponse {
@@ -14,233 +15,40 @@ export interface ErrorResponse {
   message: string;
 }
 
-export interface RiskProfileCount {
-  riskProfile: string;
-  count: number;
-}
-
-export interface DashboardSummary {
-  totalClients: number;
-  totalPortfolioValue: number;
-  clientsNeedingRebalance: number;
-  currentRegime: string;
-  regimeConfidence: number;
-  avgSharpe: number;
-  pendingSignals: number;
-  clientsByRiskProfile: RiskProfileCount[];
-}
-
-export type ClientRiskProfile =
-  (typeof ClientRiskProfile)[keyof typeof ClientRiskProfile];
-
-export const ClientRiskProfile = {
-  conservative: "conservative",
-  moderate: "moderate",
-  aggressive: "aggressive",
-  very_aggressive: "very_aggressive",
-} as const;
-
-export type ClientReportFrequency =
-  (typeof ClientReportFrequency)[keyof typeof ClientReportFrequency];
-
-export const ClientReportFrequency = {
-  weekly: "weekly",
-  monthly: "monthly",
-  quarterly: "quarterly",
-} as const;
-
 export interface Client {
   id: number;
   fullName: string;
   email: string;
   portfolioName: string;
-  riskProfile: ClientRiskProfile;
+  riskProfile: string;
   riskAversionLambda: number;
   rebalanceThreshold: number;
   benchmark: string;
-  reportFrequency: ClientReportFrequency;
+  reportFrequency: string;
   activeStatus: boolean;
   createdAt: string;
 }
-
-export type CreateClientBodyRiskProfile =
-  (typeof CreateClientBodyRiskProfile)[keyof typeof CreateClientBodyRiskProfile];
-
-export const CreateClientBodyRiskProfile = {
-  conservative: "conservative",
-  moderate: "moderate",
-  aggressive: "aggressive",
-  very_aggressive: "very_aggressive",
-} as const;
-
-export type CreateClientBodyReportFrequency =
-  (typeof CreateClientBodyReportFrequency)[keyof typeof CreateClientBodyReportFrequency];
-
-export const CreateClientBodyReportFrequency = {
-  weekly: "weekly",
-  monthly: "monthly",
-  quarterly: "quarterly",
-} as const;
 
 export interface CreateClientBody {
   fullName: string;
   email: string;
   portfolioName: string;
-  riskProfile: CreateClientBodyRiskProfile;
+  riskProfile: string;
   riskAversionLambda: number;
   rebalanceThreshold: number;
   benchmark: string;
-  reportFrequency: CreateClientBodyReportFrequency;
+  reportFrequency: string;
 }
-
-export type UpdateClientBodyRiskProfile =
-  (typeof UpdateClientBodyRiskProfile)[keyof typeof UpdateClientBodyRiskProfile];
-
-export const UpdateClientBodyRiskProfile = {
-  conservative: "conservative",
-  moderate: "moderate",
-  aggressive: "aggressive",
-  very_aggressive: "very_aggressive",
-} as const;
-
-export type UpdateClientBodyReportFrequency =
-  (typeof UpdateClientBodyReportFrequency)[keyof typeof UpdateClientBodyReportFrequency];
-
-export const UpdateClientBodyReportFrequency = {
-  weekly: "weekly",
-  monthly: "monthly",
-  quarterly: "quarterly",
-} as const;
 
 export interface UpdateClientBody {
-  fullName?: string;
-  email?: string;
-  portfolioName?: string;
-  riskProfile?: UpdateClientBodyRiskProfile;
-  riskAversionLambda?: number;
-  rebalanceThreshold?: number;
-  benchmark?: string;
-  reportFrequency?: UpdateClientBodyReportFrequency;
-  activeStatus?: boolean;
-}
-
-export type OptimizationRunStatus =
-  (typeof OptimizationRunStatus)[keyof typeof OptimizationRunStatus];
-
-export const OptimizationRunStatus = {
-  pending: "pending",
-  completed: "completed",
-  failed: "failed",
-} as const;
-
-export interface OptimizedWeight {
-  etfId: number;
-  ticker: string;
-  etfName: string;
-  targetWeight: number;
-}
-
-export interface OptimizationRun {
-  id: number;
-  clientId: number;
-  runDate: string;
-  regimeName: string;
-  expectedReturn: number;
-  expectedVolatility: number;
-  expectedSharpe: number;
-  status: OptimizationRunStatus;
-  weights: OptimizedWeight[];
-}
-
-export type RebalanceSignalSignalType =
-  (typeof RebalanceSignalSignalType)[keyof typeof RebalanceSignalSignalType];
-
-export const RebalanceSignalSignalType = {
-  no_action: "no_action",
-  light_rebalance: "light_rebalance",
-  full_rebalance: "full_rebalance",
-  defensive_shift: "defensive_shift",
-} as const;
-
-export type RebalanceTradeActionType =
-  (typeof RebalanceTradeActionType)[keyof typeof RebalanceTradeActionType];
-
-export const RebalanceTradeActionType = {
-  buy: "buy",
-  sell: "sell",
-  hold: "hold",
-} as const;
-
-export interface RebalanceTrade {
-  id: number;
-  etfId: number;
-  ticker: string;
-  etfName: string;
-  currentWeight: number;
-  targetWeight: number;
-  weightDiff: number;
-  actionType: RebalanceTradeActionType;
-}
-
-export interface RebalanceSignal {
-  id: number;
-  clientId: number;
-  runId?: number;
-  signalDate: string;
-  signalType: RebalanceSignalSignalType;
-  driftScore: number;
-  requiresAction: boolean;
-  summaryText: string;
-  trades: RebalanceTrade[];
-}
-
-export interface PerformanceSnapshot {
-  id: number;
-  clientId: number;
-  date: string;
-  portfolioValue: number;
-  dailyReturn: number;
-  cumulativeReturn: number;
-  volatilityRolling: number;
-  drawdown: number;
-  benchmarkReturn: number;
-}
-
-export interface ClientSummary {
-  client: Client;
-  latestOptimization?: OptimizationRun;
-  latestSignal?: RebalanceSignal;
-  latestPerformance?: PerformanceSnapshot;
-  holdingsCount: number;
-  totalValue: number;
-}
-
-export interface Etf {
-  id: number;
-  ticker: string;
-  name: string;
-  assetClass: string;
-  subAssetClass?: string;
-  expenseRatio: number;
-  region?: string;
-  style?: string;
-  durationBucket?: string;
-  inflationSensitiveFlag: boolean;
-  defensiveFlag: boolean;
-  activeStatus: boolean;
-}
-
-export interface CreateEtfBody {
-  ticker: string;
-  name: string;
-  assetClass: string;
-  subAssetClass?: string;
-  expenseRatio: number;
-  region?: string;
-  style?: string;
-  durationBucket?: string;
-  inflationSensitiveFlag: boolean;
-  defensiveFlag: boolean;
+  fullName: string;
+  email: string;
+  portfolioName: string;
+  riskProfile: string;
+  riskAversionLambda: number;
+  rebalanceThreshold: number;
+  benchmark: string;
+  reportFrequency: string;
 }
 
 export interface Holding {
@@ -262,131 +70,169 @@ export interface UpsertHoldingItem {
   weight: number;
 }
 
-export interface ClientAllowedEtf {
+export interface Etf {
   id: number;
-  clientId: number;
-  etfId: number;
   ticker: string;
-  etfName: string;
-  minWeight: number;
-  maxWeight: number;
-  preferredFlag: boolean;
+  name: string;
+  assetClass: string;
+  subAssetClass?: string | null;
+  expenseRatio: number;
+  region?: string | null;
+  style?: string | null;
+  durationBucket?: string | null;
+  inflationSensitiveFlag: boolean;
+  defensiveFlag: boolean;
+  activeStatus: boolean;
 }
 
-export interface AllowedEtfItem {
-  etfId: number;
-  minWeight: number;
-  maxWeight: number;
-  preferredFlag: boolean;
+export interface CreateEtfBody {
+  ticker: string;
+  name: string;
+  assetClass: string;
+  subAssetClass?: string;
+  expenseRatio: number;
+  region?: string;
+  style?: string;
+  durationBucket?: string;
+  inflationSensitiveFlag?: boolean;
+  defensiveFlag?: boolean;
 }
-
-export type MarketRegimePrimaryRegime =
-  (typeof MarketRegimePrimaryRegime)[keyof typeof MarketRegimePrimaryRegime];
-
-export const MarketRegimePrimaryRegime = {
-  bull_market: "bull_market",
-  bear_market: "bear_market",
-  high_inflation: "high_inflation",
-  recession: "recession",
-  high_rates: "high_rates",
-  rate_cuts: "rate_cuts",
-  geopolitical_risk: "geopolitical_risk",
-  neutral: "neutral",
-} as const;
 
 export interface MarketRegime {
   id: number;
   date: string;
-  primaryRegime: MarketRegimePrimaryRegime;
-  secondaryRegime?: string;
+  primaryRegime: string;
+  secondaryRegime?: string | null;
   confidenceScore: number;
   explanation: string;
+  createdAt?: string;
 }
 
-export interface RebalanceSignalWithClient {
-  signal: RebalanceSignal;
-  clientName: string;
+export interface DashboardSummary {
+  totalAum: number;
+  clientCount: number;
+  pendingSignals: number;
+  currentRegime: string;
+  regimeConfidence: number;
+}
+
+export type ClientSummaryLatestOptimization = { [key: string]: unknown } | null;
+
+export type ClientSummaryLatestSignal = { [key: string]: unknown } | null;
+
+export type ClientSummaryLatestPerformance = { [key: string]: unknown } | null;
+
+export interface ClientSummary {
+  clientId: number;
+  fullName: string;
   portfolioName: string;
+  riskProfile: string;
+  latestOptimization?: ClientSummaryLatestOptimization;
+  latestSignal?: ClientSummaryLatestSignal;
+  latestPerformance?: ClientSummaryLatestPerformance;
 }
 
-export type ReportReportType =
-  (typeof ReportReportType)[keyof typeof ReportReportType];
+export interface OptimizationWeight {
+  id: number;
+  etfId: number;
+  ticker: string;
+  etfName: string;
+  targetWeight: number;
+}
 
-export const ReportReportType = {
-  weekly_signal: "weekly_signal",
-  monthly_report: "monthly_report",
-  rebalance_alert: "rebalance_alert",
-} as const;
+export interface OptimizationRun {
+  id: number;
+  clientId: number;
+  runDate: string;
+  regimeName: string;
+  expectedReturn: number;
+  expectedVolatility: number;
+  expectedSharpe: number;
+  status: string;
+  weights: OptimizationWeight[];
+}
 
-export type ReportEmailStatus =
-  (typeof ReportEmailStatus)[keyof typeof ReportEmailStatus];
+export interface RunOptimizationBody {
+  clientId: number;
+}
 
-export const ReportEmailStatus = {
-  pending: "pending",
-  sent: "sent",
-  failed: "failed",
-  skipped: "skipped",
-} as const;
+export interface RebalanceTrade {
+  id: number;
+  etfId: number;
+  ticker: string;
+  etfName: string;
+  currentWeight: number;
+  targetWeight: number;
+  weightDiff: number;
+  actionType: string;
+}
+
+export interface RebalanceSignal {
+  id: number;
+  clientId: number;
+  runId?: number | null;
+  signalDate: string;
+  signalType: string;
+  driftScore: number;
+  requiresAction: boolean;
+  summaryText?: string | null;
+  trades?: RebalanceTrade[];
+}
+
+export interface PerformanceSnapshot {
+  id: number;
+  clientId: number;
+  date: string;
+  portfolioValue: number;
+  dailyReturn: number;
+  cumulativeReturn: number;
+  volatilityRolling?: number | null;
+  drawdown: number;
+  benchmarkReturn?: number | null;
+}
 
 export interface Report {
   id: number;
   clientId: number;
-  reportType: ReportReportType;
+  reportType: string;
   periodStart: string;
   periodEnd: string;
   generatedAt: string;
-  emailStatus: ReportEmailStatus;
+  emailStatus: string;
 }
 
-export interface BacktestSummary {
-  totalReturn: number;
-  benchmarkReturn: number;
-  excessReturn: number;
-  annualizedReturn: number;
-  annualizedVolatility: number;
+export interface AllowedEtf {
+  etfId: number;
+  minWeight?: number | null;
+  maxWeight?: number | null;
+}
+
+export interface AllowedEtfItem {
+  etfId: number;
+  minWeight?: number;
+  maxWeight?: number;
+}
+
+export interface RegimePerformancePeriod {
+  regime: string;
+  label: string;
+  expectedReturn: number;
+  volatility: number;
   sharpeRatio: number;
   maxDrawdown: number;
-  calmarRatio: number;
-  totalDays: number;
-  regimeSwitches: number;
-  bestRegimePeriod: string;
-  worstRegimePeriod: string;
+  role: string;
+  sentiment: string;
 }
 
-export interface BacktestWeight {
+export interface EtfRegimePerformance {
+  etfId: number;
   ticker: string;
-  weight: number;
+  name: string;
   assetClass: string;
+  regimes: RegimePerformancePeriod[];
 }
 
-export interface BacktestRegimePeriod {
-  regime: string;
-  startDate: string;
-  endDate: string;
-  days: number;
-  periodReturn: number;
-  benchmarkReturn: number;
-  excessReturn: number;
-  confidenceScore: number;
-  explanation: string;
-  allocation: BacktestWeight[];
-}
-
-export interface BacktestDayPoint {
-  date: string;
-  portfolioValue: number;
-  benchmarkValue: number;
-  regime: string;
-  dailyReturn: number;
-  benchmarkDailyReturn: number;
-  drawdown: number;
-}
-
-export interface BacktestAllocation {
-  regime: string;
-  startDate: string;
-  weights: BacktestWeight[];
-}
+export type BacktestResultSummary = { [key: string]: unknown };
 
 export interface BacktestResult {
   clientId: number;
@@ -394,8 +240,5 @@ export interface BacktestResult {
   startDate: string;
   endDate: string;
   initialValue: number;
-  summary: BacktestSummary;
-  regimePeriods: BacktestRegimePeriod[];
-  dailySeries: BacktestDayPoint[];
-  allocationHistory: BacktestAllocation[];
+  summary: BacktestResultSummary;
 }

@@ -1,11 +1,12 @@
 import { useListEtfs, getListEtfsQueryKey } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Search, ShieldAlert, TrendingUp } from "lucide-react";
+import { Link } from "wouter";
+import { Search, ShieldAlert, TrendingUp, ChevronRight } from "lucide-react";
 import { formatPercent } from "@/lib/format";
 
 export default function EtfsList() {
@@ -53,13 +54,22 @@ export default function EtfsList() {
                   <TableHead>Asset Class</TableHead>
                   <TableHead>Expense Ratio</TableHead>
                   <TableHead>Flags</TableHead>
+                  <TableHead className="w-8" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredEtfs?.map(etf => (
-                  <TableRow key={etf.id}>
-                    <TableCell className="font-mono font-bold">{etf.ticker}</TableCell>
-                    <TableCell>{etf.name}</TableCell>
+                  <TableRow key={etf.id} className="cursor-pointer hover:bg-muted/50 group">
+                    <TableCell className="font-mono font-bold">
+                      <Link href={`/etfs/${etf.id}`} className="block">
+                        {etf.ticker}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Link href={`/etfs/${etf.id}`} className="block hover:underline underline-offset-4">
+                        {etf.name}
+                      </Link>
+                    </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="uppercase text-[10px] tracking-wider">
                         {etf.assetClass}
@@ -69,7 +79,7 @@ export default function EtfsList() {
                       {formatPercent(etf.expenseRatio, 3)}
                     </TableCell>
                     <TableCell>
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 items-center">
                         {etf.inflationSensitiveFlag && (
                           <Tooltip text="Inflation Sensitive">
                             <TrendingUp className="h-4 w-4 text-amber-500" />
@@ -82,11 +92,16 @@ export default function EtfsList() {
                         )}
                       </div>
                     </TableCell>
+                    <TableCell className="w-8 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors">
+                      <Link href={`/etfs/${etf.id}`}>
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    </TableCell>
                   </TableRow>
                 ))}
                 {filteredEtfs?.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-6 text-muted-foreground">
+                    <TableCell colSpan={6} className="text-center py-6 text-muted-foreground">
                       No ETFs found.
                     </TableCell>
                   </TableRow>

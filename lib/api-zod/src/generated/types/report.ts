@@ -5,15 +5,13 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
-import type { ReportEmailStatus } from "./reportEmailStatus";
-import type { ReportReportType } from "./reportReportType";
 
 export interface Report {
   id: number;
   clientId: number;
-  reportType: ReportReportType;
-  periodStart: Date;
-  periodEnd: Date;
-  generatedAt: Date;
-  emailStatus: ReportEmailStatus;
+  reportType: string;
+  periodStart: string;
+  periodEnd: string;
+  generatedAt: string;
+  emailStatus: string;
 }

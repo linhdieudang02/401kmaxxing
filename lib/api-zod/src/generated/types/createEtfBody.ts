@@ -15,6 +15,6 @@ export interface CreateEtfBody {
   region?: string;
   style?: string;
   durationBucket?: string;
-  inflationSensitiveFlag: boolean;
-  defensiveFlag: boolean;
+  inflationSensitiveFlag?: boolean;
+  defensiveFlag?: boolean;
 }

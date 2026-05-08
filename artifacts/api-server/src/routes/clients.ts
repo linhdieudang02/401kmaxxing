@@ -18,8 +18,14 @@ import {
   CreateClientBody,
   UpdateClientBody,
   UpsertClientHoldingsBody,
-  UpdateClientAllowedEtfsBody,
 } from "@workspace/api-zod";
+import { z } from "zod";
+
+const UpdateClientAllowedEtfsBody = z.array(z.object({
+  etfId: z.number().int(),
+  minWeight: z.number().optional(),
+  maxWeight: z.number().optional(),
+}));
 
 const router: IRouter = Router();
 

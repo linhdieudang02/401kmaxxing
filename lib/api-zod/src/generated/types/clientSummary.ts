@@ -5,16 +5,16 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
-import type { Client } from "./client";
-import type { OptimizationRun } from "./optimizationRun";
-import type { PerformanceSnapshot } from "./performanceSnapshot";
-import type { RebalanceSignal } from "./rebalanceSignal";
+import type { ClientSummaryLatestOptimization } from "./clientSummaryLatestOptimization";
+import type { ClientSummaryLatestPerformance } from "./clientSummaryLatestPerformance";
+import type { ClientSummaryLatestSignal } from "./clientSummaryLatestSignal";
 
 export interface ClientSummary {
-  client: Client;
-  latestOptimization?: OptimizationRun;
-  latestSignal?: RebalanceSignal;
-  latestPerformance?: PerformanceSnapshot;
-  holdingsCount: number;
-  totalValue: number;
+  clientId: number;
+  fullName: string;
+  portfolioName: string;
+  riskProfile: string;
+  latestOptimization?: ClientSummaryLatestOptimization;
+  latestSignal?: ClientSummaryLatestSignal;
+  latestPerformance?: ClientSummaryLatestPerformance;
 }

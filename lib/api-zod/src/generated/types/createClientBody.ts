@@ -5,16 +5,14 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
-import type { CreateClientBodyReportFrequency } from "./createClientBodyReportFrequency";
-import type { CreateClientBodyRiskProfile } from "./createClientBodyRiskProfile";
 
 export interface CreateClientBody {
   fullName: string;
   email: string;
   portfolioName: string;
-  riskProfile: CreateClientBodyRiskProfile;
+  riskProfile: string;
   riskAversionLambda: number;
   rebalanceThreshold: number;
   benchmark: string;
-  reportFrequency: CreateClientBodyReportFrequency;
+  reportFrequency: string;
 }

@@ -11,11 +11,11 @@ export interface Etf {
   ticker: string;
   name: string;
   assetClass: string;
-  subAssetClass?: string;
+  subAssetClass?: string | null;
   expenseRatio: number;
-  region?: string;
-  style?: string;
-  durationBucket?: string;
+  region?: string | null;
+  style?: string | null;
+  durationBucket?: string | null;
   inflationSensitiveFlag: boolean;
   defensiveFlag: boolean;
   activeStatus: boolean;

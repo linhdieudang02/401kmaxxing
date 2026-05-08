@@ -8,7 +8,6 @@
 
 export interface AllowedEtfItem {
   etfId: number;
-  minWeight: number;
-  maxWeight: number;
-  preferredFlag: boolean;
+  minWeight?: number;
+  maxWeight?: number;
 }

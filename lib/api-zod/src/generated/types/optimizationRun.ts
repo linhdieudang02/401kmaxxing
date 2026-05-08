@@ -5,17 +5,16 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
-import type { OptimizationRunStatus } from "./optimizationRunStatus";
-import type { OptimizedWeight } from "./optimizedWeight";
+import type { OptimizationWeight } from "./optimizationWeight";
 
 export interface OptimizationRun {
   id: number;
   clientId: number;
-  runDate: Date;
+  runDate: string;
   regimeName: string;
   expectedReturn: number;
   expectedVolatility: number;
   expectedSharpe: number;
-  status: OptimizationRunStatus;
-  weights: OptimizedWeight[];
+  status: string;
+  weights: OptimizationWeight[];
 }
