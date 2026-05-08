@@ -485,6 +485,36 @@ paths:
                 items:
                   $ref: "#/components/schemas/RebalanceSignal"
 
+  /news/feed:
+    get:
+      operationId: getNewsFeed
+      tags: [news]
+      summary: Get AI-enriched financial news feed with regime and ETF tags
+      responses:
+        "200":
+          description: News items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsItem"
+
+  /economic-calendar:
+    get:
+      operationId: getEconomicCalendar
+      tags: [news]
+      summary: Get upcoming economic calendar events
+      responses:
+        "200":
+          description: Economic events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EconomicEvent"
+
   /etfs/{etfId}/regime-performance:
     get:
       operationId: getEtfRegimePerformance
@@ -955,6 +985,63 @@ components:
         maxWeight:
           type: number
       required: [etfId]
+    NewsItem:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        source:
+          type: string
+        url:
+          type: string
+        publishedAt:
+          type: string
+        summary:
+          type: string
+        regimeTag:
+          type: string
+        etfTags:
+          type: array
+          items:
+            type: string
+        sentiment:
+          type: string
+      required: [id, title, source, url, publishedAt, summary, regimeTag, etfTags, sentiment]
+    EconomicEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+        time:
+          type: string
+        event:
+          type: string
+        importance:
+          type: string
+        forecast:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        actual:
+          type: string
+          nullable: true
+        category:
+          type: string
+        impactedRegimes:
+          type: array
+          items:
+            type: string
+        impactedEtfs:
+          type: array
+          items:
+            type: string
+      required: [id, date, time, event, importance, category, impactedRegimes, impactedEtfs]
     EtfRegimePerformance:
       type: object
       properties:

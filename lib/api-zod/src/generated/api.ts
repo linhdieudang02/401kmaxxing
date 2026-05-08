@@ -471,6 +471,42 @@ export const GetPendingSignalsResponse = zod.array(
 );
 
 /**
+ * @summary Get AI-enriched financial news feed with regime and ETF tags
+ */
+export const GetNewsFeedResponseItem = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  source: zod.string(),
+  url: zod.string(),
+  publishedAt: zod.string(),
+  summary: zod.string(),
+  regimeTag: zod.string(),
+  etfTags: zod.array(zod.string()),
+  sentiment: zod.string(),
+});
+export const GetNewsFeedResponse = zod.array(GetNewsFeedResponseItem);
+
+/**
+ * @summary Get upcoming economic calendar events
+ */
+export const GetEconomicCalendarResponseItem = zod.object({
+  id: zod.string(),
+  date: zod.string(),
+  time: zod.string(),
+  event: zod.string(),
+  importance: zod.string(),
+  forecast: zod.string().nullish(),
+  previous: zod.string().nullish(),
+  actual: zod.string().nullish(),
+  category: zod.string(),
+  impactedRegimes: zod.array(zod.string()),
+  impactedEtfs: zod.array(zod.string()),
+});
+export const GetEconomicCalendarResponse = zod.array(
+  GetEconomicCalendarResponseItem,
+);
+
+/**
  * @summary Get per-regime performance profile for an ETF
  */
 export const GetEtfRegimePerformanceParams = zod.object({

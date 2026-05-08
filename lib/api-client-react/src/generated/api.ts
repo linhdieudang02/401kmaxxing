@@ -25,12 +25,14 @@ import type {
   CreateClientBody,
   CreateEtfBody,
   DashboardSummary,
+  EconomicEvent,
   ErrorResponse,
   Etf,
   EtfRegimePerformance,
   HealthStatus,
   Holding,
   MarketRegime,
+  NewsItem,
   OptimizationRun,
   PerformanceSnapshot,
   RebalanceSignal,
@@ -2020,6 +2022,156 @@ export function useGetPendingSignals<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetPendingSignalsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get AI-enriched financial news feed with regime and ETF tags
+ */
+export const getGetNewsFeedUrl = () => {
+  return `/api/news/feed`;
+};
+
+export const getNewsFeed = async (
+  options?: RequestInit,
+): Promise<NewsItem[]> => {
+  return customFetch<NewsItem[]>(getGetNewsFeedUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetNewsFeedQueryKey = () => {
+  return [`/api/news/feed`] as const;
+};
+
+export const getGetNewsFeedQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNewsFeed>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getNewsFeed>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetNewsFeedQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getNewsFeed>>> = ({
+    signal,
+  }) => getNewsFeed({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNewsFeed>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetNewsFeedQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNewsFeed>>
+>;
+export type GetNewsFeedQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get AI-enriched financial news feed with regime and ETF tags
+ */
+
+export function useGetNewsFeed<
+  TData = Awaited<ReturnType<typeof getNewsFeed>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getNewsFeed>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNewsFeedQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get upcoming economic calendar events
+ */
+export const getGetEconomicCalendarUrl = () => {
+  return `/api/economic-calendar`;
+};
+
+export const getEconomicCalendar = async (
+  options?: RequestInit,
+): Promise<EconomicEvent[]> => {
+  return customFetch<EconomicEvent[]>(getGetEconomicCalendarUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetEconomicCalendarQueryKey = () => {
+  return [`/api/economic-calendar`] as const;
+};
+
+export const getGetEconomicCalendarQueryOptions = <
+  TData = Awaited<ReturnType<typeof getEconomicCalendar>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getEconomicCalendar>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetEconomicCalendarQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getEconomicCalendar>>
+  > = ({ signal }) => getEconomicCalendar({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getEconomicCalendar>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetEconomicCalendarQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getEconomicCalendar>>
+>;
+export type GetEconomicCalendarQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get upcoming economic calendar events
+ */
+
+export function useGetEconomicCalendar<
+  TData = Awaited<ReturnType<typeof getEconomicCalendar>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getEconomicCalendar>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetEconomicCalendarQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

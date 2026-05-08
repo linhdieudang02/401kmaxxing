@@ -213,6 +213,32 @@ export interface AllowedEtfItem {
   maxWeight?: number;
 }
 
+export interface NewsItem {
+  id: string;
+  title: string;
+  source: string;
+  url: string;
+  publishedAt: string;
+  summary: string;
+  regimeTag: string;
+  etfTags: string[];
+  sentiment: string;
+}
+
+export interface EconomicEvent {
+  id: string;
+  date: string;
+  time: string;
+  event: string;
+  importance: string;
+  forecast?: string | null;
+  previous?: string | null;
+  actual?: string | null;
+  category: string;
+  impactedRegimes: string[];
+  impactedEtfs: string[];
+}
+
 export interface RegimePerformancePeriod {
   regime: string;
   label: string;
