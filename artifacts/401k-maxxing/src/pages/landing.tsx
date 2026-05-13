@@ -52,7 +52,7 @@ export default function Landing() {
       {/* Floating top nav */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4">
         <div className="flex items-center gap-3">
-          <img src="/@assets/401kmaxxing_logo_1778636656737.png" alt="401k-Maxxing" className="w-8 h-8 rounded-full object-cover" />
+          <img src="/@assets/401kmaxxing logo.png" alt="401k-Maxxing" className="w-8 h-8 rounded-full object-cover" />
           <span className="font-bold tracking-tight text-sm hidden sm:block">401k-Maxxing</span>
         </div>
         <Link href="/dashboard">
