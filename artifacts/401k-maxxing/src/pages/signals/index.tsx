@@ -14,7 +14,7 @@ export default function SignalsList() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-orange-500 flex items-center gap-2">
+        <h1 className="text-3xl font-bold tracking-tight text-orange-300 flex items-center gap-2">
           <AlertTriangle className="h-8 w-8" /> Pending Signals
         </h1>
         <p className="text-muted-foreground">Portfolios requiring attention or rebalancing due to regime shifts or drift.</p>

@@ -22,14 +22,14 @@ import {
 import { TrendingUp, TrendingDown, Activity, BarChart2, ArrowUpRight, ArrowDownRight, FlaskConical } from "lucide-react";
 
 const REGIME_COLORS: Record<string, string> = {
-  bull_market:       "#22c55e",
-  bear_market:       "#ef4444",
-  high_inflation:    "#f97316",
-  recession:         "#dc2626",
-  high_rates:        "#a855f7",
-  rate_cuts:         "#3b82f6",
-  geopolitical_risk: "#eab308",
-  neutral:           "#6b7280",
+  bull_market:       "#86efac",
+  bear_market:       "#fda4af",
+  high_inflation:    "#fcd34d",
+  recession:         "#f9a8d4",
+  high_rates:        "#c4b5fd",
+  rate_cuts:         "#93c5fd",
+  geopolitical_risk: "#fdba74",
+  neutral:           "#94a3b8",
 };
 
 const REGIME_LABELS: Record<string, string> = {

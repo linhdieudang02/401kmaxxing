@@ -29,7 +29,7 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold tracking-tight">Platform Overview</h1>
           <p className="text-muted-foreground">System-wide metrics and current state.</p>
         </div>
-        <div className="bg-card border border-border px-4 py-2 flex flex-col items-end rounded-sm shadow-sm">
+        <div className="bg-card border border-border px-4 py-2 flex flex-col items-end rounded-xl shadow-sm">
           <span className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1">Current Regime</span>
           <div className="flex items-center gap-2">
             <RegimeBadge regime={summary.currentRegime} />
@@ -62,10 +62,10 @@ export default function Dashboard() {
         <Card className="bg-card">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Pending Signals</CardTitle>
-            <AlertCircle className="h-4 w-4 text-orange-500" />
+            <AlertCircle className="h-4 w-4 text-orange-300" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold font-mono tracking-tight text-orange-500">{summary.pendingSignals}</div>
+            <div className="text-2xl font-bold font-mono tracking-tight text-orange-300">{summary.pendingSignals}</div>
             <p className="text-xs text-muted-foreground mt-1">Requires advisor attention</p>
           </CardContent>
         </Card>
@@ -107,7 +107,7 @@ export default function Dashboard() {
              <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Average Expected Sharpe</span>
-                  <span className="font-mono text-sm text-emerald-500">{summary.avgSharpe.toFixed(2)}</span>
+                  <span className="font-mono text-sm text-emerald-300">{summary.avgSharpe.toFixed(2)}</span>
                 </div>
              </div>
           </CardContent>

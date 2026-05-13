@@ -18,26 +18,26 @@ const REGIME_ICONS: Record<string, string> = {
 
 // ─── Sentiment helpers ────────────────────────────────────────────────────────
 function SentimentIcon({ sentiment }: { sentiment: string }) {
-  if (sentiment === "bullish") return <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />;
-  if (sentiment === "bearish") return <TrendingDown className="h-3.5 w-3.5 text-red-400" />;
-  return <Minus className="h-3.5 w-3.5 text-yellow-400" />;
+  if (sentiment === "bullish") return <TrendingUp className="h-3.5 w-3.5 text-emerald-300" />;
+  if (sentiment === "bearish") return <TrendingDown className="h-3.5 w-3.5 text-rose-300" />;
+  return <Minus className="h-3.5 w-3.5 text-amber-200" />;
 }
 
 function sentimentBadgeClass(s: string) {
-  if (s === "bullish") return "text-emerald-400 bg-emerald-400/10 border-emerald-400/20";
-  if (s === "bearish") return "text-red-400 bg-red-400/10 border-red-400/20";
-  return "text-yellow-400 bg-yellow-400/10 border-yellow-400/20";
+  if (s === "bullish") return "text-emerald-300 bg-emerald-300/10 border-emerald-300/25";
+  if (s === "bearish") return "text-rose-300 bg-rose-300/10 border-rose-300/25";
+  return "text-amber-200 bg-amber-200/10 border-amber-200/25";
 }
 
 function importanceDot(importance: string) {
-  if (importance === "high") return "bg-red-500";
-  if (importance === "medium") return "bg-yellow-500";
+  if (importance === "high") return "bg-rose-400";
+  if (importance === "medium") return "bg-amber-300";
   return "bg-slate-500";
 }
 
 function importanceLabel(importance: string) {
-  if (importance === "high") return "text-red-400";
-  if (importance === "medium") return "text-yellow-400";
+  if (importance === "high") return "text-rose-300";
+  if (importance === "medium") return "text-amber-200";
   return "text-muted-foreground";
 }
 
@@ -77,7 +77,7 @@ function NewsFeedPanel() {
         <div className="flex items-center gap-2">
           <Newspaper className="h-4 w-4 text-muted-foreground" />
           <CardTitle className="text-base">Market News</CardTitle>
-          <Badge variant="outline" className="ml-auto text-[10px] text-emerald-400 border-emerald-400/30 bg-emerald-400/5">
+          <Badge variant="outline" className="ml-auto text-[10px] text-emerald-300 border-emerald-300/30 bg-emerald-300/5">
             ● Live
           </Badge>
         </div>
@@ -151,7 +151,7 @@ function NewsFeedPanel() {
                 <Badge
                   key={ticker}
                   variant="outline"
-                  className="text-[9px] px-1.5 py-0 h-4 font-mono text-sky-400 border-sky-400/30 bg-sky-400/5"
+                  className="text-[9px] px-1.5 py-0 h-4 font-mono text-sky-300 border-sky-300/30 bg-sky-300/5"
                 >
                   {ticker}
                 </Badge>
@@ -253,7 +253,7 @@ function EconomicCalendarPanel() {
                             <Badge
                               key={t}
                               variant="outline"
-                              className="text-[9px] px-1 py-0 h-3.5 font-mono text-sky-400/80 border-sky-400/20 bg-sky-400/5"
+                              className="text-[9px] px-1 py-0 h-3.5 font-mono text-sky-300/80 border-sky-300/20 bg-sky-300/5"
                             >
                               {t}
                             </Badge>

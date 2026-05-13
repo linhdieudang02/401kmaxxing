@@ -85,7 +85,7 @@ export default function ClientDetail() {
           <CardContent>
             <div className="text-2xl font-bold font-mono tracking-tight">{formatCurrency(totalValue)}</div>
             {latestPerformance && (
-              <p className={cn("text-xs mt-1 flex items-center", latestPerformance.dailyReturn >= 0 ? "text-emerald-500" : "text-destructive")}>
+              <p className={cn("text-xs mt-1 flex items-center", latestPerformance.dailyReturn >= 0 ? "text-emerald-300" : "text-destructive")}>
                 {latestPerformance.dailyReturn >= 0 ? <TrendingUp className="w-3 h-3 mr-1" /> : <TrendingDown className="w-3 h-3 mr-1" />}
                 {formatPercent(latestPerformance.dailyReturn)} today
               </p>

@@ -25,22 +25,22 @@ const REGIME_ICONS: Record<string, string> = {
 
 function sentimentColor(sentiment: string): string {
   switch (sentiment) {
-    case "Outperforms":  return "text-emerald-400 bg-emerald-400/10 border-emerald-400/20";
-    case "Positive":     return "text-green-400 bg-green-400/10 border-green-400/20";
-    case "Neutral":      return "text-yellow-400 bg-yellow-400/10 border-yellow-400/20";
-    case "Cautious":     return "text-orange-400 bg-orange-400/10 border-orange-400/20";
-    case "Underperforms":return "text-red-400 bg-red-400/10 border-red-400/20";
-    case "Avoid":        return "text-red-600 bg-red-600/10 border-red-600/20";
+    case "Outperforms":  return "text-emerald-300 bg-emerald-300/10 border-emerald-300/25";
+    case "Positive":     return "text-green-300   bg-green-300/10   border-green-300/25";
+    case "Neutral":      return "text-amber-200   bg-amber-200/10   border-amber-200/25";
+    case "Cautious":     return "text-orange-300  bg-orange-300/10  border-orange-300/25";
+    case "Underperforms":return "text-rose-300    bg-rose-300/10    border-rose-300/25";
+    case "Avoid":        return "text-rose-400    bg-rose-400/10    border-rose-400/25";
     default:             return "text-muted-foreground bg-muted/30 border-border";
   }
 }
 
 function returnColor(ret: number): string {
-  if (ret >= 0.12)  return "text-emerald-400";
-  if (ret >= 0.04)  return "text-green-400";
-  if (ret >= -0.02) return "text-yellow-400";
-  if (ret >= -0.10) return "text-orange-400";
-  return "text-red-400";
+  if (ret >= 0.12)  return "text-emerald-300";
+  if (ret >= 0.04)  return "text-green-300";
+  if (ret >= -0.02) return "text-amber-200";
+  if (ret >= -0.10) return "text-orange-300";
+  return "text-rose-300";
 }
 
 function ReturnBar({ value, max }: { value: number; max: number }) {
@@ -52,7 +52,7 @@ function ReturnBar({ value, max }: { value: number; max: number }) {
         <div className="flex-1 flex justify-end">
           {!isPositive && (
             <div
-              className="h-full rounded-full bg-red-500/70 transition-all"
+              className="h-full rounded-full bg-rose-400/70 transition-all"
               style={{ width: `${pct}%` }}
             />
           )}
@@ -61,7 +61,7 @@ function ReturnBar({ value, max }: { value: number; max: number }) {
         <div className="flex-1 flex justify-start">
           {isPositive && (
             <div
-              className="h-full rounded-full bg-emerald-500/70 transition-all"
+              className="h-full rounded-full bg-emerald-400/70 transition-all"
               style={{ width: `${pct}%` }}
             />
           )}
@@ -117,7 +117,7 @@ export default function EtfDetail() {
             <div className="flex items-center gap-3">
               <h1 className="text-4xl font-bold tracking-tight font-mono">{etf.ticker}</h1>
               {etf.activeStatus !== false && (
-                <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/20 text-xs">Active</Badge>
+                <Badge className="bg-emerald-300/15 text-emerald-300 border-emerald-300/25 text-xs">Active</Badge>
               )}
             </div>
             <p className="text-muted-foreground mt-1 text-lg">{etf.name}</p>
@@ -167,12 +167,12 @@ export default function EtfDetail() {
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Flags</p>
               <div className="flex gap-2 mt-1">
                 {etf.inflationSensitiveFlag && (
-                  <span className="flex items-center gap-1 text-amber-400 text-sm">
+                  <span className="flex items-center gap-1 text-amber-300 text-sm">
                     <TrendingUp className="h-4 w-4" />Inflation
                   </span>
                 )}
                 {etf.defensiveFlag && (
-                  <span className="flex items-center gap-1 text-emerald-400 text-sm">
+                  <span className="flex items-center gap-1 text-emerald-300 text-sm">
                     <ShieldAlert className="h-4 w-4" />Defensive
                   </span>
                 )}
@@ -253,13 +253,13 @@ export default function EtfDetail() {
                     </div>
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Sharpe</p>
-                      <p className={`text-base font-mono font-semibold ${r.sharpeRatio >= 0.5 ? "text-emerald-400" : r.sharpeRatio >= 0 ? "text-yellow-400" : "text-red-400"}`}>
+                      <p className={`text-base font-mono font-semibold ${r.sharpeRatio >= 0.5 ? "text-emerald-300" : r.sharpeRatio >= 0 ? "text-amber-200" : "text-rose-300"}`}>
                         {r.sharpeRatio.toFixed(2)}
                       </p>
                     </div>
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Max Drawdown</p>
-                      <p className="text-base font-mono font-semibold text-red-400">
+                      <p className="text-base font-mono font-semibold text-rose-300">
                         {formatPercent(r.maxDrawdown)}
                       </p>
                     </div>
