@@ -42,21 +42,17 @@ export default function Landing() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const segmentSize = 1 / SLIDES.length;
   const activeIndex = Math.min(SLIDES.length - 1, Math.floor(scrollPct * SLIDES.length));
-  const segmentProgress = (scrollPct - activeIndex * segmentSize) / segmentSize;
 
   return (
     <div
       ref={containerRef}
-      className="min-h-[350vh] bg-background text-foreground relative dark"
+      className="min-h-[350vh] bg-background text-foreground relative"
     >
       {/* Floating top nav */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary text-primary-foreground flex items-center justify-center font-bold font-mono tracking-tighter text-xs">
-            401k
-          </div>
+        <div className="flex items-center gap-3">
+          <img src="/@assets/401kmaxxing_logo_1778636656737.png" alt="401k-Maxxing" className="w-8 h-8 rounded-full object-cover" />
           <span className="font-bold tracking-tight text-sm hidden sm:block">401k-Maxxing</span>
         </div>
         <Link href="/dashboard">
@@ -73,8 +69,8 @@ export default function Landing() {
           className="absolute inset-0 transition-all duration-1000"
           style={{
             background: activeIndex === SLIDES.length - 1
-              ? "radial-gradient(ellipse at 50% 30%, rgba(34,197,94,0.18) 0%, transparent 60%), radial-gradient(ellipse at 50% 80%, rgba(59,130,246,0.10) 0%, transparent 60%)"
-              : "radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.03) 0%, transparent 50%)",
+              ? "radial-gradient(ellipse at 50% 30%, rgba(195, 163, 148,0.28) 0%, transparent 60%), radial-gradient(ellipse at 50% 80%, rgba(218, 194, 174,0.18) 0%, transparent 60%)"
+              : "radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.28) 0%, transparent 50%)",
           }}
         />
 
@@ -91,7 +87,7 @@ export default function Landing() {
                   backgroundColor: i === activeIndex
                     ? "hsl(var(--primary))"
                     : i < activeIndex
-                    ? "hsl(var(--primary) / 0.4)"
+                    ? "hsl(var(--primary) / 0.45)"
                     : "hsl(var(--border))",
                 }}
               />

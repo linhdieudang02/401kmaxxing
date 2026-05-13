@@ -16,13 +16,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-background text-foreground dark">
-      {/* Top Navbar */}
+    <div className="min-h-[100dvh] flex flex-col bg-background text-foreground">
       <header className="h-14 border-b border-border bg-card flex items-center justify-between px-4 sticky top-0 z-10 shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary text-primary-foreground flex items-center justify-center font-bold font-mono tracking-tighter">
-            401k
-          </div>
+        <div className="flex items-center gap-3">
+          <img src="/@assets/401kmaxxing_logo_1778636656737.png" alt="401k-Maxxing" className="w-8 h-8 rounded-full object-cover" />
           <span className="font-bold tracking-tight">401k-Maxxing</span>
         </div>
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -40,7 +37,7 @@ export function Layout({ children }: { children: ReactNode }) {
               return (
                 <Link key={item.href} href={item.href}>
                   <div className={cn(
-                    "flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer rounded-sm",
+                    "flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer rounded-xl",
                     isActive ? "bg-accent text-accent-foreground border-l-2 border-primary" : "text-muted-foreground border-l-2 border-transparent"
                   )}>
                     <Icon className="w-4 h-4" />
