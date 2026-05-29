@@ -17,10 +17,10 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background text-foreground">
-      <header className="h-14 border-b border-border bg-card flex items-center justify-between px-4 sticky top-0 z-10 shrink-0">
+      <header className="h-14 border-b border-border bg-[#D4E4F0] flex items-center justify-between px-4 sticky top-0 z-10 shrink-0">
         <div className="flex items-center gap-3">
           <img src="/@assets/401kmaxxing_logo_1778636656737.png" alt="401k-Maxxing" className="w-8 h-8 rounded-full object-cover" />
-          <span className="font-bold tracking-tight">401k-Maxxing</span>
+          <span className="font-bold tracking-tight text-[#8B4C6B]">401k-Maxxing</span>
         </div>
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" /> System Online</span>

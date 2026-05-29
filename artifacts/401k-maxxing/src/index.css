@@ -76,45 +76,45 @@
 
   --background: 27 34% 90%;
   --foreground: 20 28% 14%;
-  
-  --border: 22 24% 72%;
-  --card: 31 36% 95%;
+
+  --border: 22 24% 68%;
+  --card: 0 0% 100%;
   --card-foreground: 20 28% 14%;
-  --card-border: 22 24% 74%;
-  
-  --sidebar: 31 36% 95%;
+  --card-border: 270 40% 72%;
+
+  --sidebar: 89 36% 82%;
   --sidebar-foreground: 20 28% 14%;
-  --sidebar-border: 22 24% 74%;
-  --sidebar-primary: 341 48% 48%;
+  --sidebar-border: 89 36% 68%;
+  --sidebar-primary: 203 59% 40%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 33 35% 90%;
+  --sidebar-accent: 340 100% 85%;
   --sidebar-accent-foreground: 20 28% 14%;
-  --sidebar-ring: 22 24% 60%;
-  
-  --popover: 31 36% 95%;
+  --sidebar-ring: 203 59% 50%;
+
+  --popover: 0 0% 100%;
   --popover-foreground: 20 28% 14%;
-  --popover-border: 22 24% 74%;
-  
-  --primary: 341 48% 48%;
+  --popover-border: 22 24% 72%;
+
+  --primary: 203 59% 40%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 34 38% 82%;
+  --secondary: 89 36% 82%;
   --secondary-foreground: 20 28% 14%;
-  --muted: 32 30% 88%;
-  --muted-foreground: 20 18% 32%;
-  --accent: 33 35% 82%;
+  --muted: 43 91% 88%;
+  --muted-foreground: 20 18% 28%;
+  --accent: 340 100% 90%;
   --accent-foreground: 20 28% 14%;
-  
-  --destructive: 355 60% 52%;
+
+  --destructive: 355 60% 48%;
   --destructive-foreground: 0 0% 100%;
-  
+
   --input: 22 24% 78%;
-  --ring: 341 48% 42%;
-  
-  --chart-1: 341 48% 52%;
-  --chart-2: 27 45% 58%;
-  --chart-3: 43 52% 56%;
-  --chart-4: 153 35% 52%;
-  --chart-5: 215 40% 54%;
+  --ring: 203 59% 40%;
+
+  --chart-1: 203 59% 55%;
+  --chart-2: 89 36% 55%;
+  --chart-3: 43 91% 55%;
+  --chart-4: 340 100% 75%;
+  --chart-5: 29 100% 65%;
 
   --app-font-sans: 'Ubuntu Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --app-font-serif: 'Ubuntu Mono', ui-monospace, monospace;
