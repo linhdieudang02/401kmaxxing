@@ -1,16 +1,54 @@
-import { useGetClientSummary, useGetClientHoldings, useGetClientOptimizations, useGetClientSignals, useRunOptimization, getGetClientSummaryQueryKey, getGetClientOptimizationsQueryKey, getGetClientHoldingsQueryKey, getGetClientSignalsQueryKey } from "@workspace/api-client-react";
+import {
+  useGetClientSummary,
+  useGetClientHoldings,
+  useGetClientOptimizations,
+  useGetClientSignals,
+  useRunOptimization,
+  useUpsertClientHoldings,
+  useDeleteClientHolding,
+  useListEtfs,
+  getGetClientSummaryQueryKey,
+  getGetClientOptimizationsQueryKey,
+  getGetClientHoldingsQueryKey,
+  getGetClientSignalsQueryKey,
+  getListEtfsQueryKey,
+} from "@workspace/api-client-react";
+import type { Etf } from "@workspace/api-client-react";
 import { useParams, Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, formatPercent, formatDate } from "@/lib/format";
 import { RegimeBadge, SignalBadge } from "@/components/ui/badges";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Play, ArrowRight, TrendingUp, TrendingDown, Activity, Settings2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  ArrowLeft,
+  Play,
+  ArrowRight,
+  TrendingUp,
+  TrendingDown,
+  Activity,
+  Settings2,
+  Save,
+  X,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from "recharts";
+import { useState } from "react";
 
 export default function ClientDetail() {
   const params = useParams();
@@ -22,11 +60,21 @@ export default function ClientDetail() {
   const { data: holdings, isLoading: loadingHoldings } = useGetClientHoldings(clientId, { query: { enabled: !!clientId, queryKey: getGetClientHoldingsQueryKey(clientId) } });
   const { data: optimizations, isLoading: loadingOpt } = useGetClientOptimizations(clientId, { query: { enabled: !!clientId, queryKey: getGetClientOptimizationsQueryKey(clientId) } });
   const { data: signals, isLoading: loadingSignals } = useGetClientSignals(clientId, { query: { enabled: !!clientId, queryKey: getGetClientSignalsQueryKey(clientId) } });
+  const { data: etfs } = useListEtfs({ query: { enabled: !!clientId, queryKey: getListEtfsQueryKey() } });
 
   const runOptMutation = useRunOptimization();
+  const upsertHoldingsMutation = useUpsertClientHoldings();
+  const deleteHoldingMutation = useDeleteClientHolding();
+
+  const [editMode, setEditMode] = useState(false);
+  const [editedHoldings, setEditedHoldings] = useState<Record<number, { shares: number; weight: number }>>({});
+  const [newHoldings, setNewHoldings] = useState<{ id: number; etfId: number; ticker: string; etfName: string; shares: number; weight: number; marketValue: number }[]>([]);
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [selectedEtfId, setSelectedEtfId] = useState<string>("");
+  const [nextNewId, setNextNewId] = useState(-1);
 
   const handleRunOptimization = () => {
-    runOptMutation.mutate({ data: { clientId } }, {
+    runOptMutation.mutate({ clientId, data: { clientId } }, {
       onSuccess: () => {
         toast({ title: "Optimization started." });
         queryClient.invalidateQueries({ queryKey: getGetClientOptimizationsQueryKey(clientId) });
@@ -36,13 +84,156 @@ export default function ClientDetail() {
     });
   };
 
+  const handleEdit = () => {
+    if (holdings) {
+      const initial: Record<number, { shares: number; weight: number }> = {};
+      holdings.forEach(h => {
+        initial[h.id] = { shares: h.shares, weight: h.weight };
+      });
+      setEditedHoldings(initial);
+      setNewHoldings([]);
+      setNextNewId(-1);
+      setEditMode(true);
+    }
+  };
+
+  const handleCancel = () => {
+    setEditMode(false);
+    setEditedHoldings({});
+    setNewHoldings([]);
+    setNextNewId(-1);
+  };
+
+  const handleSave = () => {
+    if (!holdings) return;
+
+    const existingPayload = holdings
+      .filter(h => !deletedIds.has(h.id))
+      .map(h => ({
+        etfId: h.etfId,
+        shares: editedHoldings[h.id]?.shares ?? h.shares,
+        marketValue: h.marketValue,
+        weight: editedHoldings[h.id]?.weight ?? h.weight,
+      }));
+
+    const newPayload = newHoldings.map(h => ({
+      etfId: h.etfId,
+      shares: h.shares,
+      marketValue: h.marketValue,
+      weight: h.weight,
+    }));
+
+    const payload = [...existingPayload, ...newPayload];
+
+    upsertHoldingsMutation.mutate(
+      { clientId, data: payload },
+      {
+        onSuccess: () => {
+          toast({ title: "Holdings updated successfully." });
+          queryClient.invalidateQueries({ queryKey: getGetClientHoldingsQueryKey(clientId) });
+          queryClient.invalidateQueries({ queryKey: getGetClientSummaryQueryKey(clientId) });
+          setEditMode(false);
+          setEditedHoldings({});
+          setNewHoldings([]);
+          setNextNewId(-1);
+          setDeletedIds(new Set());
+        },
+        onError: () => toast({ title: "Error updating holdings", variant: "destructive" }),
+      }
+    );
+  };
+
+  const handleHoldingChange = (id: number, field: 'shares' | 'weight', value: string) => {
+    const num = parseFloat(value);
+    if (isNaN(num)) return;
+    setEditedHoldings(prev => ({
+      ...prev,
+      [id]: { ...prev[id], [field]: num },
+    }));
+  };
+
+  const handleNewHoldingChange = (id: number, field: 'shares' | 'weight', value: string) => {
+    const num = parseFloat(value);
+    if (isNaN(num)) return;
+    setNewHoldings(prev => prev.map(h => h.id === id ? { ...h, [field]: num } : h));
+  };
+
+  const [deletedIds, setDeletedIds] = useState<Set<number>>(new Set());
+
+  const handleDeleteExisting = (id: number) => {
+    deleteHoldingMutation.mutate(
+      { clientId, holdingId: id },
+      {
+        onSuccess: () => {
+          toast({ title: "Holding deleted." });
+          queryClient.invalidateQueries({ queryKey: getGetClientHoldingsQueryKey(clientId) });
+          queryClient.invalidateQueries({ queryKey: getGetClientSummaryQueryKey(clientId) });
+        },
+        onError: () => toast({ title: "Error deleting holding", variant: "destructive" }),
+      }
+    );
+  };
+
+  const handleDeleteNew = (id: number) => {
+    setNewHoldings(prev => prev.filter(h => h.id !== id));
+  };
+
+  const handleDeleteInEdit = (id: number) => {
+    if (id > 0) {
+      // Existing holding — mark for deletion and call API
+      setDeletedIds(prev => new Set(prev).add(id));
+      deleteHoldingMutation.mutate(
+        { clientId, holdingId: id },
+        {
+          onSuccess: () => {
+            toast({ title: "Holding deleted." });
+          },
+          onError: () => {
+            toast({ title: "Error deleting holding", variant: "destructive" });
+            setDeletedIds(prev => {
+              const next = new Set(prev);
+              next.delete(id);
+              return next;
+            });
+          },
+        }
+      );
+    } else {
+      // New holding — remove from local state directly
+      setNewHoldings(prev => prev.filter(h => h.id !== id));
+    }
+  };
+
+  const handleAddHolding = () => {
+    if (!selectedEtfId) return;
+    const etfId = parseInt(selectedEtfId, 10);
+    const etf = etfs?.find(e => e.id === etfId);
+    if (!etf) return;
+
+    const newHolding = {
+      id: nextNewId,
+      etfId: etf.id,
+      ticker: etf.ticker,
+      etfName: etf.name,
+      shares: 0,
+      weight: 0,
+      marketValue: 0,
+    };
+    setNewHoldings(prev => [...prev, newHolding]);
+    setNextNewId(prev => prev - 1);
+    setSelectedEtfId("");
+    setShowAddDialog(false);
+  };
+
+  const visibleHoldings = holdings?.filter(h => !deletedIds.has(h.id)) ?? [];
+  const allDisplayRows = [...visibleHoldings, ...newHoldings];
+
   if (loadingSummary) return <div className="p-8"><Skeleton className="h-64 w-full" /></div>;
   if (!summary) return <div>Client not found</div>;
 
   const { client, latestPerformance, latestSignal, totalValue } = summary;
   const latestOpt = optimizations?.[0];
 
-  // Dummy performance data for chart since API doesn't return full history easily right now
   const dummyChartData = [
     { date: 'Jan', val: totalValue * 0.9 },
     { date: 'Feb', val: totalValue * 0.92 },
@@ -103,7 +294,7 @@ export default function ClientDetail() {
             </div>
             {latestPerformance && (
               <p className="text-xs mt-1 text-muted-foreground">
-                vs {client.benchmark}: {formatPercent(latestPerformance.benchmarkReturn)}
+                vs {client.benchmark}: {formatPercent(latestPerformance.benchmarkReturn ?? 0)}
               </p>
             )}
           </CardContent>
@@ -167,34 +358,151 @@ export default function ClientDetail() {
 
         <TabsContent value="holdings" className="mt-6">
           <Card className="bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Ticker</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="text-right">Shares</TableHead>
-                  <TableHead className="text-right">Market Value</TableHead>
-                  <TableHead className="text-right">Weight</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loadingHoldings ? (
-                   <TableRow><TableCell colSpan={5} className="text-center"><Skeleton className="h-8 w-full" /></TableCell></TableRow>
-                ) : holdings?.map(h => (
-                  <TableRow key={h.id}>
-                    <TableCell className="font-mono font-bold">{h.ticker}</TableCell>
-                    <TableCell>{h.etfName}</TableCell>
-                    <TableCell className="text-right font-mono">{h.shares}</TableCell>
-                    <TableCell className="text-right font-mono">{formatCurrency(h.marketValue)}</TableCell>
-                    <TableCell className="text-right font-mono">{formatPercent(h.weight)}</TableCell>
-                  </TableRow>
-                ))}
-                {holdings?.length === 0 && (
-                   <TableRow><TableCell colSpan={5} className="text-center py-6 text-muted-foreground">No holdings found.</TableCell></TableRow>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-sm font-medium">Current Holdings</CardTitle>
+              <div className="flex gap-2">
+                {editMode ? (
+                  <>
+                    <Button size="sm" className="bg-[#FFCBE1] hover:bg-[#FFB0D4] text-[#261812] border-0" onClick={() => setShowAddDialog(true)}>
+                      <Plus className="mr-1 h-4 w-4" /> Add to Portfolio
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={handleCancel}>
+                      <X className="mr-1 h-4 w-4" /> Cancel
+                    </Button>
+                    <Button size="sm" onClick={handleSave} disabled={upsertHoldingsMutation.isPending}>
+                      <Save className="mr-1 h-4 w-4" /> Save
+                    </Button>
+                  </>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={handleEdit}>
+                    <Pencil className="mr-1 h-4 w-4" /> Edit Holdings
+                  </Button>
                 )}
-              </TableBody>
-            </Table>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Ticker</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead className="text-right">Shares</TableHead>
+                    <TableHead className="text-right">Market Value</TableHead>
+                    <TableHead className="text-right">Weight</TableHead>
+                    <TableHead className="text-right w-16">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loadingHoldings ? (
+                     <TableRow><TableCell colSpan={6} className="text-center"><Skeleton className="h-8 w-full" /></TableCell></TableRow>
+                  ) : allDisplayRows.length === 0 ? (
+                    <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No holdings found.</TableCell></TableRow>
+                  ) : (
+                    allDisplayRows.map(h => {
+                      const isNew = h.id < 0;
+                      const isEditing = editMode;
+                      const shares = isEditing
+                        ? (isNew ? h.shares : (editedHoldings[h.id]?.shares ?? h.shares))
+                        : h.shares;
+                      const weight = isEditing
+                        ? (isNew ? h.weight : (editedHoldings[h.id]?.weight ?? h.weight))
+                        : h.weight;
+                      return (
+                        <TableRow key={h.id}>
+                          <TableCell className="font-mono font-bold">{h.ticker}</TableCell>
+                          <TableCell>{h.etfName}</TableCell>
+                          <TableCell className="text-right font-mono">
+                            {isEditing ? (
+                              <Input
+                                type="number"
+                                step="0.01"
+                                value={shares}
+                                onChange={(e) => isNew
+                                  ? handleNewHoldingChange(h.id, 'shares', e.target.value)
+                                  : handleHoldingChange(h.id, 'shares', e.target.value)
+                                }
+                                className="w-24 h-7 text-right text-sm font-mono ml-auto"
+                              />
+                            ) : (
+                              h.shares
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right font-mono">{formatCurrency(h.marketValue)}</TableCell>
+                          <TableCell className="text-right font-mono">
+                            {isEditing ? (
+                              <Input
+                                type="number"
+                                step="0.001"
+                                min="0"
+                                max="1"
+                                value={weight}
+                                onChange={(e) => isNew
+                                  ? handleNewHoldingChange(h.id, 'weight', e.target.value)
+                                  : handleHoldingChange(h.id, 'weight', e.target.value)
+                                }
+                                className="w-24 h-7 text-right text-sm font-mono ml-auto"
+                              />
+                            ) : (
+                              formatPercent(h.weight)
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                              onClick={() => isNew ? handleDeleteNew(h.id) : (editMode ? handleDeleteInEdit(h.id) : handleDeleteExisting(h.id))}
+                              disabled={!isNew && editMode && deleteHoldingMutation.isPending}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
           </Card>
+
+          {/* Add to Portfolio Dialog */}
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogContent className="sm:max-w-[420px]">
+              <DialogHeader>
+                <DialogTitle>Add to Portfolio</DialogTitle>
+                <DialogDescription>
+                  Select an ETF from the universe to add to this portfolio.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <Select value={selectedEtfId} onValueChange={setSelectedEtfId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select an ETF" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {etfs?.map((etf: Etf) => (
+                      <SelectItem key={etf.id} value={String(etf.id)}>
+                        {etf.ticker} — {etf.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => { setShowAddDialog(false); setSelectedEtfId(""); }}>
+                    Cancel
+                  </Button>
+                  <Button
+                    className="bg-[#FFCBE1] hover:bg-[#FFB0D4] text-[#261812] border-0"
+                    onClick={handleAddHolding}
+                    disabled={!selectedEtfId}
+                  >
+                    <Plus className="mr-1 h-4 w-4" /> Add
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </TabsContent>
 
         <TabsContent value="optimization" className="mt-6">

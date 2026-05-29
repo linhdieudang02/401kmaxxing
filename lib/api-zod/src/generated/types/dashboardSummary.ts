@@ -5,11 +5,15 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
+import type { DashboardSummaryClientsByRiskProfileItem } from "./dashboardSummaryClientsByRiskProfileItem";
 
 export interface DashboardSummary {
-  totalAum: number;
-  clientCount: number;
+  totalPortfolioValue: number;
+  totalClients: number;
   pendingSignals: number;
   currentRegime: string;
   regimeConfidence: number;
+  clientsNeedingRebalance: number;
+  avgSharpe: number;
+  clientsByRiskProfile: DashboardSummaryClientsByRiskProfileItem[];
 }

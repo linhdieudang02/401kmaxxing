@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRunBacktest, useListClients } from "@workspace/api-client-react";
+import { useRunBacktest, useListClients, getRunBacktestQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -85,7 +85,7 @@ export default function BacktestPage() {
 
   const { data: result, isLoading, isError } = useRunBacktest(
     selectedClientId ?? 0,
-    { query: { enabled: !!selectedClientId } }
+    { query: { enabled: !!selectedClientId, queryKey: getRunBacktestQueryKey(selectedClientId ?? 0) } }
   );
 
   // Find the "Backtest Demo Portfolio" client and auto-select it if no selection yet

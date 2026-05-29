@@ -19,11 +19,19 @@ export const HealthCheckResponse = zod.object({
  * @summary Get platform-wide dashboard summary
  */
 export const GetDashboardSummaryResponse = zod.object({
-  totalAum: zod.number(),
-  clientCount: zod.number(),
+  totalPortfolioValue: zod.number(),
+  totalClients: zod.number(),
   pendingSignals: zod.number(),
   currentRegime: zod.string(),
   regimeConfidence: zod.number(),
+  clientsNeedingRebalance: zod.number(),
+  avgSharpe: zod.number(),
+  clientsByRiskProfile: zod.array(
+    zod.object({
+      riskProfile: zod.string(),
+      count: zod.number(),
+    }),
+  ),
 });
 
 /**
@@ -139,13 +147,81 @@ export const GetClientSummaryParams = zod.object({
 });
 
 export const GetClientSummaryResponse = zod.object({
-  clientId: zod.number(),
-  fullName: zod.string(),
-  portfolioName: zod.string(),
-  riskProfile: zod.string(),
-  latestOptimization: zod.object({}).passthrough().nullish(),
-  latestSignal: zod.object({}).passthrough().nullish(),
-  latestPerformance: zod.object({}).passthrough().nullish(),
+  client: zod.object({
+    id: zod.number(),
+    fullName: zod.string(),
+    email: zod.string(),
+    portfolioName: zod.string(),
+    riskProfile: zod.string(),
+    riskAversionLambda: zod.number(),
+    rebalanceThreshold: zod.number(),
+    benchmark: zod.string(),
+    reportFrequency: zod.string(),
+    activeStatus: zod.boolean(),
+    createdAt: zod.coerce.date(),
+  }),
+  latestOptimization: zod
+    .object({
+      id: zod.number(),
+      clientId: zod.number(),
+      runDate: zod.string(),
+      regimeName: zod.string(),
+      expectedReturn: zod.number(),
+      expectedVolatility: zod.number(),
+      expectedSharpe: zod.number(),
+      status: zod.string(),
+      weights: zod.array(
+        zod.object({
+          id: zod.number(),
+          etfId: zod.number(),
+          ticker: zod.string(),
+          etfName: zod.string(),
+          targetWeight: zod.number(),
+        }),
+      ),
+    })
+    .optional(),
+  latestSignal: zod
+    .object({
+      id: zod.number(),
+      clientId: zod.number(),
+      runId: zod.number().nullish(),
+      signalDate: zod.string(),
+      signalType: zod.string(),
+      driftScore: zod.number(),
+      requiresAction: zod.boolean(),
+      summaryText: zod.string().nullish(),
+      trades: zod
+        .array(
+          zod.object({
+            id: zod.number(),
+            etfId: zod.number(),
+            ticker: zod.string(),
+            etfName: zod.string(),
+            currentWeight: zod.number(),
+            targetWeight: zod.number(),
+            weightDiff: zod.number(),
+            actionType: zod.string(),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
+  latestPerformance: zod
+    .object({
+      id: zod.number(),
+      clientId: zod.number(),
+      date: zod.string(),
+      portfolioValue: zod.number(),
+      dailyReturn: zod.number(),
+      cumulativeReturn: zod.number(),
+      volatilityRolling: zod.number().nullish(),
+      drawdown: zod.number(),
+      benchmarkReturn: zod.number().nullish(),
+    })
+    .optional(),
+  holdingsCount: zod.number(),
+  totalValue: zod.number(),
 });
 
 /**
@@ -199,6 +275,14 @@ export const UpsertClientHoldingsResponseItem = zod.object({
 export const UpsertClientHoldingsResponse = zod.array(
   UpsertClientHoldingsResponseItem,
 );
+
+/**
+ * @summary Delete a specific holding for a client
+ */
+export const DeleteClientHoldingParams = zod.object({
+  clientId: zod.coerce.number(),
+  holdingId: zod.coerce.number(),
+});
 
 /**
  * @summary List optimization runs for a client
@@ -545,5 +629,63 @@ export const RunBacktestResponse = zod.object({
   startDate: zod.string(),
   endDate: zod.string(),
   initialValue: zod.number(),
-  summary: zod.object({}).passthrough(),
+  summary: zod.object({
+    totalReturn: zod.number(),
+    benchmarkReturn: zod.number(),
+    excessReturn: zod.number(),
+    annualizedReturn: zod.number(),
+    annualizedVolatility: zod.number(),
+    sharpeRatio: zod.number(),
+    maxDrawdown: zod.number(),
+    calmarRatio: zod.number(),
+    totalDays: zod.number(),
+    regimeSwitches: zod.number(),
+    bestRegimePeriod: zod.string(),
+    worstRegimePeriod: zod.string(),
+  }),
+  regimePeriods: zod.array(
+    zod.object({
+      regime: zod.string(),
+      startDate: zod.string(),
+      endDate: zod.string(),
+      days: zod.number(),
+      periodReturn: zod.number(),
+      benchmarkReturn: zod.number(),
+      excessReturn: zod.number(),
+      confidenceScore: zod.number(),
+      explanation: zod.string(),
+      allocation: zod.array(
+        zod.object({
+          ticker: zod.string(),
+          weight: zod.number(),
+          assetClass: zod.string(),
+        }),
+      ),
+    }),
+  ),
+  dailySeries: zod.array(
+    zod.object({
+      date: zod.string(),
+      portfolioValue: zod.number(),
+      benchmarkValue: zod.number(),
+      regime: zod.string(),
+      dailyReturn: zod.number(),
+      benchmarkDailyReturn: zod.number(),
+      drawdown: zod.number(),
+    }),
+  ),
+  allocationHistory: zod.array(
+    zod.object({
+      regime: zod.string(),
+      startDate: zod.string(),
+      weights: zod.array(
+        zod.object({
+          ticker: zod.string(),
+          weight: zod.number(),
+          assetClass: zod.string(),
+        }),
+      ),
+    }),
+  ),
+  runId: zod.number(),
 });

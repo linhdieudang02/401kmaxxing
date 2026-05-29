@@ -6,4 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ClientSummaryLatestOptimization = { [key: string]: unknown } | null;
+export type BacktestAllocationWeightsItem = {
+  ticker: string;
+  weight: number;
+  assetClass: string;
+};

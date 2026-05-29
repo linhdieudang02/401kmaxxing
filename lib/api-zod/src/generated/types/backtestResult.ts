@@ -5,7 +5,10 @@
  * 401k-Maxxing Portfolio Management API
  * OpenAPI spec version: 0.1.0
  */
-import type { BacktestResultSummary } from "./backtestResultSummary";
+import type { BacktestAllocation } from "./backtestAllocation";
+import type { BacktestDailyPoint } from "./backtestDailyPoint";
+import type { BacktestRegimePeriod } from "./backtestRegimePeriod";
+import type { BacktestSummary } from "./backtestSummary";
 
 export interface BacktestResult {
   clientId: number;
@@ -13,5 +16,9 @@ export interface BacktestResult {
   startDate: string;
   endDate: string;
   initialValue: number;
-  summary: BacktestResultSummary;
+  summary: BacktestSummary;
+  regimePeriods: BacktestRegimePeriod[];
+  dailySeries: BacktestDailyPoint[];
+  allocationHistory: BacktestAllocation[];
+  runId: number;
 }

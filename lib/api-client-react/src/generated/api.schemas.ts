@@ -10,6 +10,11 @@ export interface HealthStatus {
   timestamp: string;
 }
 
+export interface Error {
+  error: string;
+  message: string;
+}
+
 export interface ErrorResponse {
   error: string;
   message: string;
@@ -108,28 +113,20 @@ export interface MarketRegime {
   createdAt?: string;
 }
 
+export type DashboardSummaryClientsByRiskProfileItem = {
+  riskProfile: string;
+  count: number;
+};
+
 export interface DashboardSummary {
-  totalAum: number;
-  clientCount: number;
+  totalPortfolioValue: number;
+  totalClients: number;
   pendingSignals: number;
   currentRegime: string;
   regimeConfidence: number;
-}
-
-export type ClientSummaryLatestOptimization = { [key: string]: unknown } | null;
-
-export type ClientSummaryLatestSignal = { [key: string]: unknown } | null;
-
-export type ClientSummaryLatestPerformance = { [key: string]: unknown } | null;
-
-export interface ClientSummary {
-  clientId: number;
-  fullName: string;
-  portfolioName: string;
-  riskProfile: string;
-  latestOptimization?: ClientSummaryLatestOptimization;
-  latestSignal?: ClientSummaryLatestSignal;
-  latestPerformance?: ClientSummaryLatestPerformance;
+  clientsNeedingRebalance: number;
+  avgSharpe: number;
+  clientsByRiskProfile: DashboardSummaryClientsByRiskProfileItem[];
 }
 
 export interface OptimizationWeight {
@@ -150,10 +147,6 @@ export interface OptimizationRun {
   expectedSharpe: number;
   status: string;
   weights: OptimizationWeight[];
-}
-
-export interface RunOptimizationBody {
-  clientId: number;
 }
 
 export interface RebalanceTrade {
@@ -189,6 +182,19 @@ export interface PerformanceSnapshot {
   volatilityRolling?: number | null;
   drawdown: number;
   benchmarkReturn?: number | null;
+}
+
+export interface ClientSummary {
+  client: Client;
+  latestOptimization?: OptimizationRun;
+  latestSignal?: RebalanceSignal;
+  latestPerformance?: PerformanceSnapshot;
+  holdingsCount: number;
+  totalValue: number;
+}
+
+export interface RunOptimizationBody {
+  clientId: number;
 }
 
 export interface Report {
@@ -258,7 +264,61 @@ export interface EtfRegimePerformance {
   regimes: RegimePerformancePeriod[];
 }
 
-export type BacktestResultSummary = { [key: string]: unknown };
+export interface BacktestSummary {
+  totalReturn: number;
+  benchmarkReturn: number;
+  excessReturn: number;
+  annualizedReturn: number;
+  annualizedVolatility: number;
+  sharpeRatio: number;
+  maxDrawdown: number;
+  calmarRatio: number;
+  totalDays: number;
+  regimeSwitches: number;
+  bestRegimePeriod: string;
+  worstRegimePeriod: string;
+}
+
+export interface BacktestDailyPoint {
+  date: string;
+  portfolioValue: number;
+  benchmarkValue: number;
+  regime: string;
+  dailyReturn: number;
+  benchmarkDailyReturn: number;
+  drawdown: number;
+}
+
+export type BacktestAllocationWeightsItem = {
+  ticker: string;
+  weight: number;
+  assetClass: string;
+};
+
+export interface BacktestAllocation {
+  regime: string;
+  startDate: string;
+  weights: BacktestAllocationWeightsItem[];
+}
+
+export type BacktestRegimePeriodAllocationItem = {
+  ticker: string;
+  weight: number;
+  assetClass: string;
+};
+
+export interface BacktestRegimePeriod {
+  regime: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  periodReturn: number;
+  benchmarkReturn: number;
+  excessReturn: number;
+  confidenceScore: number;
+  explanation: string;
+  allocation: BacktestRegimePeriodAllocationItem[];
+}
 
 export interface BacktestResult {
   clientId: number;
@@ -266,5 +326,9 @@ export interface BacktestResult {
   startDate: string;
   endDate: string;
   initialValue: number;
-  summary: BacktestResultSummary;
+  summary: BacktestSummary;
+  regimePeriods: BacktestRegimePeriod[];
+  dailySeries: BacktestDailyPoint[];
+  allocationHistory: BacktestAllocation[];
+  runId: number;
 }

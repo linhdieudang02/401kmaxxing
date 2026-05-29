@@ -230,6 +230,38 @@ paths:
                 items:
                   $ref: "#/components/schemas/Holding"
 
+  /clients/{clientId}/holdings/{holdingId}:
+    delete:
+      operationId: deleteClientHolding
+      tags: [holdings]
+      summary: Delete a specific holding for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: holdingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Holding deleted
+        "404":
+          description: Holding not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /clients/{clientId}/optimizations:
     get:
       operationId: getClientOptimizations
@@ -570,6 +602,14 @@ components:
           type: string
           format: date-time
       required: [status, timestamp]
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error, message]
     ErrorResponse:
       type: object
       properties:
@@ -799,9 +839,9 @@ components:
     DashboardSummary:
       type: object
       properties:
-        totalAum:
+        totalPortfolioValue:
           type: number
-        clientCount:
+        totalClients:
           type: integer
         pendingSignals:
           type: integer
@@ -809,28 +849,37 @@ components:
           type: string
         regimeConfidence:
           type: number
-      required: [totalAum, clientCount, pendingSignals, currentRegime, regimeConfidence]
+        clientsNeedingRebalance:
+          type: integer
+        avgSharpe:
+          type: number
+        clientsByRiskProfile:
+          type: array
+          items:
+            type: object
+            properties:
+              riskProfile:
+                type: string
+              count:
+                type: integer
+            required: [riskProfile, count]
+      required: [totalPortfolioValue, totalClients, pendingSignals, currentRegime, regimeConfidence, clientsNeedingRebalance, avgSharpe, clientsByRiskProfile]
     ClientSummary:
       type: object
       properties:
-        clientId:
-          type: integer
-        fullName:
-          type: string
-        portfolioName:
-          type: string
-        riskProfile:
-          type: string
+        client:
+          $ref: "#/components/schemas/Client"
         latestOptimization:
-          type: object
-          nullable: true
+          $ref: "#/components/schemas/OptimizationRun"
         latestSignal:
-          type: object
-          nullable: true
+          $ref: "#/components/schemas/RebalanceSignal"
         latestPerformance:
-          type: object
-          nullable: true
-      required: [clientId, fullName, portfolioName, riskProfile]
+          $ref: "#/components/schemas/PerformanceSnapshot"
+        holdingsCount:
+          type: integer
+        totalValue:
+          type: number
+      required: [client, holdingsCount, totalValue]
     OptimizationWeight:
       type: object
       properties:
@@ -1078,6 +1127,106 @@ components:
         sentiment:
           type: string
       required: [regime, label, expectedReturn, volatility, sharpeRatio, maxDrawdown, role, sentiment]
+    BacktestSummary:
+      type: object
+      properties:
+        totalReturn:
+          type: number
+        benchmarkReturn:
+          type: number
+        excessReturn:
+          type: number
+        annualizedReturn:
+          type: number
+        annualizedVolatility:
+          type: number
+        sharpeRatio:
+          type: number
+        maxDrawdown:
+          type: number
+        calmarRatio:
+          type: number
+        totalDays:
+          type: integer
+        regimeSwitches:
+          type: integer
+        bestRegimePeriod:
+          type: string
+        worstRegimePeriod:
+          type: string
+      required: [totalReturn, benchmarkReturn, excessReturn, annualizedReturn, annualizedVolatility, sharpeRatio, maxDrawdown, calmarRatio, totalDays, regimeSwitches, bestRegimePeriod, worstRegimePeriod]
+    BacktestDailyPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        portfolioValue:
+          type: number
+        benchmarkValue:
+          type: number
+        regime:
+          type: string
+        dailyReturn:
+          type: number
+        benchmarkDailyReturn:
+          type: number
+        drawdown:
+          type: number
+      required: [date, portfolioValue, benchmarkValue, regime, dailyReturn, benchmarkDailyReturn, drawdown]
+    BacktestAllocation:
+      type: object
+      properties:
+        regime:
+          type: string
+        startDate:
+          type: string
+        weights:
+          type: array
+          items:
+            type: object
+            properties:
+              ticker:
+                type: string
+              weight:
+                type: number
+              assetClass:
+                type: string
+            required: [ticker, weight, assetClass]
+      required: [regime, startDate, weights]
+    BacktestRegimePeriod:
+      type: object
+      properties:
+        regime:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        days:
+          type: integer
+        periodReturn:
+          type: number
+        benchmarkReturn:
+          type: number
+        excessReturn:
+          type: number
+        confidenceScore:
+          type: number
+        explanation:
+          type: string
+        allocation:
+          type: array
+          items:
+            type: object
+            properties:
+              ticker:
+                type: string
+              weight:
+                type: number
+              assetClass:
+                type: string
+            required: [ticker, weight, assetClass]
+      required: [regime, startDate, endDate, days, periodReturn, benchmarkReturn, excessReturn, confidenceScore, explanation, allocation]
     BacktestResult:
       type: object
       properties:
@@ -1092,7 +1241,21 @@ components:
         initialValue:
           type: number
         summary:
-          type: object
+          $ref: "#/components/schemas/BacktestSummary"
+        regimePeriods:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestRegimePeriod"
+        dailySeries:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestDailyPoint"
+        allocationHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestAllocation"
+        runId:
+          type: integer
       required:
         - clientId
         - portfolioName
@@ -1100,3 +1263,7 @@ components:
         - endDate
         - initialValue
         - summary
+        - regimePeriods
+        - dailySeries
+        - allocationHistory
+        - runId

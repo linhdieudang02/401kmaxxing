@@ -255,6 +255,27 @@ router.post("/clients/:clientId/holdings", async (req, res) => {
   }
 });
 
+router.delete("/clients/:clientId/holdings/:holdingId", async (req, res) => {
+  try {
+    const clientId = parseInt(req.params.clientId);
+    const holdingId = parseInt(req.params.holdingId);
+    const [existing] = await db.select({ id: holdingsTable.id }).from(holdingsTable).where(
+      and(eq(holdingsTable.id, holdingId), eq(holdingsTable.clientId, clientId))
+    );
+    if (!existing) {
+      res.status(404).json({ error: "not_found", message: "Holding not found" });
+      return;
+    }
+    await db.delete(holdingsTable).where(
+      and(eq(holdingsTable.id, holdingId), eq(holdingsTable.clientId, clientId))
+    );
+    res.status(204).send();
+  } catch (err) {
+    req.log.error({ err }, "Failed to delete holding");
+    res.status(500).json({ error: "internal_error", message: "Failed to delete holding" });
+  }
+});
+
 // Allowed ETFs
 router.get("/clients/:clientId/allowed-etfs", async (req, res) => {
   try {

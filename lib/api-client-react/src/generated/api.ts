@@ -26,6 +26,7 @@ import type {
   CreateEtfBody,
   DashboardSummary,
   EconomicEvent,
+  Error,
   ErrorResponse,
   Etf,
   EtfRegimePerformance,
@@ -953,6 +954,94 @@ export const useUpsertClientHoldings = <
   TContext
 > => {
   return useMutation(getUpsertClientHoldingsMutationOptions(options));
+};
+
+/**
+ * @summary Delete a specific holding for a client
+ */
+export const getDeleteClientHoldingUrl = (
+  clientId: number,
+  holdingId: number,
+) => {
+  return `/api/clients/${clientId}/holdings/${holdingId}`;
+};
+
+export const deleteClientHolding = async (
+  clientId: number,
+  holdingId: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteClientHoldingUrl(clientId, holdingId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteClientHoldingMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteClientHolding>>,
+    TError,
+    { clientId: number; holdingId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteClientHolding>>,
+  TError,
+  { clientId: number; holdingId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteClientHolding"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteClientHolding>>,
+    { clientId: number; holdingId: number }
+  > = (props) => {
+    const { clientId, holdingId } = props ?? {};
+
+    return deleteClientHolding(clientId, holdingId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteClientHoldingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteClientHolding>>
+>;
+
+export type DeleteClientHoldingMutationError = ErrorType<Error>;
+
+/**
+ * @summary Delete a specific holding for a client
+ */
+export const useDeleteClientHolding = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteClientHolding>>,
+    TError,
+    { clientId: number; holdingId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteClientHolding>>,
+  TError,
+  { clientId: number; holdingId: number },
+  TContext
+> => {
+  return useMutation(getDeleteClientHoldingMutationOptions(options));
 };
 
 /**
