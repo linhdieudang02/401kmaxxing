@@ -32,6 +32,7 @@ export * from "./marketRegime";
 export * from "./newsItem";
 export * from "./optimizationRun";
 export * from "./optimizationWeight";
+export * from "./pendingSignalItem";
 export * from "./performanceSnapshot";
 export * from "./rebalanceSignal";
 export * from "./rebalanceTrade";

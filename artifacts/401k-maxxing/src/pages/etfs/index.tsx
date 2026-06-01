@@ -20,53 +20,51 @@ export default function EtfsList() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">ETF Universe</h1>
-        <p className="text-muted-foreground">Approved instruments for portfolio construction.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">ETF Universe</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Approved instruments for portfolio construction.</p>
       </div>
 
-      <Card className="bg-card">
-        <CardHeader className="pb-4">
-          <div className="flex items-center space-x-2">
-            <Search className="h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search ticker, name, or class..." 
+      <Card className="bg-card" style={{ boxShadow: "0 1px 4px 0 rgba(0,0,0,0.07), 0 1px 2px -1px rgba(0,0,0,0.04)" }}>
+        <div className="px-5 pt-4 pb-2 border-b border-border">
+          <div className="flex items-center gap-2 max-w-xs">
+            <Search className="h-4 w-4 text-muted-foreground shrink-0" />
+            <Input
+              placeholder="Search ticker, name, or class..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="max-w-sm"
+              className="border-0 shadow-none bg-transparent px-0 focus-visible:ring-0 placeholder:text-muted-foreground/50"
             />
           </div>
-        </CardHeader>
-        <CardContent>
+        </div>
+        <CardContent className="p-0">
           {isLoading ? (
-            <div className="space-y-2">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
+            <div className="p-5 space-y-3">
+              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-lg" />)}
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Ticker</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Asset Class</TableHead>
-                  <TableHead>Expense Ratio</TableHead>
-                  <TableHead>Flags</TableHead>
+                <TableRow className="hover:bg-transparent border-b border-border">
+                  <TableHead className="text-xs font-semibold uppercase tracking-wide text-muted-foreground pl-5">Ticker</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Name</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Asset Class</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Expense Ratio</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Flags</TableHead>
                   <TableHead className="w-8" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredEtfs?.map(etf => (
-                  <TableRow key={etf.id} className="cursor-pointer hover:bg-muted/50 group">
-                    <TableCell className="font-mono font-bold">
+                  <TableRow key={etf.id} className="cursor-pointer hover:bg-muted/40 group transition-colors border-b border-border/50 last:border-0">
+                    <TableCell className="font-mono font-bold text-sm pl-5 py-3.5">
                       <Link href={`/etfs/${etf.id}`} className="block">
                         {etf.ticker}
                       </Link>
                     </TableCell>
-                    <TableCell>
-                      <Link href={`/etfs/${etf.id}`} className="block hover:underline underline-offset-4">
+                    <TableCell className="text-sm">
+                      <Link href={`/etfs/${etf.id}`} className="block hover:text-primary transition-colors">
                         {etf.name}
                       </Link>
                     </TableCell>

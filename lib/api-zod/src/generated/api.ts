@@ -527,28 +527,32 @@ export const GetCurrentRegimeRecordResponse = zod.object({
  * @summary Get all pending rebalance signals across all clients
  */
 export const GetPendingSignalsResponseItem = zod.object({
-  id: zod.number(),
-  clientId: zod.number(),
-  runId: zod.number().nullish(),
-  signalDate: zod.string(),
-  signalType: zod.string(),
-  driftScore: zod.number(),
-  requiresAction: zod.boolean(),
-  summaryText: zod.string().nullish(),
-  trades: zod
-    .array(
-      zod.object({
-        id: zod.number(),
-        etfId: zod.number(),
-        ticker: zod.string(),
-        etfName: zod.string(),
-        currentWeight: zod.number(),
-        targetWeight: zod.number(),
-        weightDiff: zod.number(),
-        actionType: zod.string(),
-      }),
-    )
-    .optional(),
+  signal: zod.object({
+    id: zod.number(),
+    clientId: zod.number(),
+    runId: zod.number().nullish(),
+    signalDate: zod.string(),
+    signalType: zod.string(),
+    driftScore: zod.number(),
+    requiresAction: zod.boolean(),
+    summaryText: zod.string().nullish(),
+    trades: zod
+      .array(
+        zod.object({
+          id: zod.number(),
+          etfId: zod.number(),
+          ticker: zod.string(),
+          etfName: zod.string(),
+          currentWeight: zod.number(),
+          targetWeight: zod.number(),
+          weightDiff: zod.number(),
+          actionType: zod.string(),
+        }),
+      )
+      .optional(),
+  }),
+  clientName: zod.string(),
+  portfolioName: zod.string(),
 });
 export const GetPendingSignalsResponse = zod.array(
   GetPendingSignalsResponseItem,

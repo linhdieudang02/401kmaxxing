@@ -69,7 +69,7 @@ function isFuture(dateStr: string): boolean {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 function NewsFeedPanel() {
-  const { data: news, isLoading, isError } = useGetNewsFeed({ query: { staleTime: 10 * 60 * 1000 } });
+  const { data: news, isLoading, isError } = useGetNewsFeed({ query: { queryKey: ["getNewsFeed"], staleTime: 10 * 60 * 1000 } });
 
   return (
     <Card className="bg-card flex flex-col min-h-0 h-full">
@@ -165,7 +165,7 @@ function NewsFeedPanel() {
 }
 
 function EconomicCalendarPanel() {
-  const { data: events, isLoading } = useGetEconomicCalendar({ query: { staleTime: 60 * 60 * 1000 } });
+  const { data: events, isLoading } = useGetEconomicCalendar({ query: { queryKey: ["getEconomicCalendar"], staleTime: 60 * 60 * 1000 } });
   const today = new Date().toISOString().slice(0, 10);
 
   // Group events by date
@@ -280,8 +280,8 @@ export default function RegimesPage() {
     <div className="h-[calc(100vh-4rem)] flex flex-col gap-0 overflow-hidden">
       {/* Page header */}
       <div className="shrink-0 pb-4">
-        <h1 className="text-3xl font-bold tracking-tight">Market Regimes</h1>
-        <p className="text-muted-foreground">Regime history · live news · economic calendar</p>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Market Regimes</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Regime history · live news · economic calendar</p>
       </div>
 
       {/* Three-panel layout */}

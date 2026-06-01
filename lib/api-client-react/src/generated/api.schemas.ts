@@ -197,6 +197,12 @@ export interface RunOptimizationBody {
   clientId: number;
 }
 
+export interface PendingSignalItem {
+  signal: RebalanceSignal;
+  clientName: string;
+  portfolioName: string;
+}
+
 export interface Report {
   id: number;
   clientId: number;

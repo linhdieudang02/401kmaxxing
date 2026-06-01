@@ -35,6 +35,7 @@ import type {
   MarketRegime,
   NewsItem,
   OptimizationRun,
+  PendingSignalItem,
   PerformanceSnapshot,
   RebalanceSignal,
   Report,
@@ -2053,8 +2054,8 @@ export const getGetPendingSignalsUrl = () => {
 
 export const getPendingSignals = async (
   options?: RequestInit,
-): Promise<RebalanceSignal[]> => {
-  return customFetch<RebalanceSignal[]>(getGetPendingSignalsUrl(), {
+): Promise<PendingSignalItem[]> => {
+  return customFetch<PendingSignalItem[]>(getGetPendingSignalsUrl(), {
     ...options,
     method: "GET",
   });

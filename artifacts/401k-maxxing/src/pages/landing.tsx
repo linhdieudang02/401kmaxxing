@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, TrendingUp } from "lucide-react";
 
-const SLIDES = [
+const SLIDES: { text: string; accent: boolean; color: string; sub?: string }[] = [
   {
     text: "Tired of underperforming S&P 500?",
     accent: false,

@@ -515,7 +515,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/RebalanceSignal"
+                  $ref: "#/components/schemas/PendingSignalItem"
 
   /news/feed:
     get:
@@ -924,6 +924,16 @@ components:
         clientId:
           type: integer
       required: [clientId]
+    PendingSignalItem:
+      type: object
+      properties:
+        signal:
+          $ref: "#/components/schemas/RebalanceSignal"
+        clientName:
+          type: string
+        portfolioName:
+          type: string
+      required: [signal, clientName, portfolioName]
     RebalanceTrade:
       type: object
       properties:
