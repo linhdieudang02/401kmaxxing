@@ -7,11 +7,11 @@ import { Activity, Users, DollarSign, AlertCircle, TrendingUp, Shield } from "lu
 import { Link } from "wouter";
 
 const RISK_COLORS: Record<string, { dot: string; bar: string }> = {
-  very_aggressive: { dot: "bg-rose-400", bar: "bg-rose-300" },
-  aggressive:      { dot: "bg-orange-400", bar: "bg-orange-300" },
-  moderate:        { dot: "bg-amber-400", bar: "bg-amber-300" },
-  conservative:    { dot: "bg-emerald-400", bar: "bg-emerald-300" },
-  very_conservative: { dot: "bg-sky-400", bar: "bg-sky-300" },
+  very_aggressive: { dot: "bg-rose-500", bar: "bg-rose-400" },
+  aggressive:      { dot: "bg-orange-500", bar: "bg-orange-400" },
+  moderate:        { dot: "bg-amber-500", bar: "bg-amber-400" },
+  conservative:    { dot: "bg-emerald-500", bar: "bg-emerald-400" },
+  very_conservative: { dot: "bg-sky-500", bar: "bg-sky-400" },
 };
 
 function StatCard({
@@ -94,16 +94,16 @@ export default function Dashboard() {
           label="Total AUM"
           value={formatCurrency(summary.totalPortfolioValue)}
           icon={DollarSign}
-          iconBg="bg-[#D4E4F0]"
-          iconColor="text-[#4A90C4]"
+          iconBg="bg-sky-100"
+          iconColor="text-sky-600"
         />
         <StatCard
           label="Total Clients"
           value={summary.totalClients}
           sub={`${summary.clientsByRiskProfile.length} risk tiers`}
           icon={Users}
-          iconBg="bg-[#D8EFDB]"
-          iconColor="text-[#6BAA75]"
+          iconBg="bg-emerald-100"
+          iconColor="text-emerald-600"
           href="/clients"
         />
         <StatCard
@@ -111,9 +111,9 @@ export default function Dashboard() {
           value={summary.pendingSignals}
           sub="Requires advisor attention"
           icon={AlertCircle}
-          iconBg="bg-[#FDE8C8]"
-          iconColor="text-[#E08030]"
-          valueColor="text-orange-400"
+          iconBg="bg-amber-100"
+          iconColor="text-amber-600"
+          valueColor="text-amber-600"
           href="/signals"
         />
         <StatCard
@@ -121,8 +121,8 @@ export default function Dashboard() {
           value={summary.clientsNeedingRebalance}
           sub="Drift threshold exceeded"
           icon={Activity}
-          iconBg="bg-[#FFCBE1]"
-          iconColor="text-[#C45A8A]"
+          iconBg="bg-pink-100"
+          iconColor="text-pink-600"
         />
       </div>
 

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Ubuntu+Mono:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Ubuntu+Mono:wght@400;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -68,62 +68,62 @@
 }
 
 :root {
-  --button-outline: rgba(111, 85, 71, .18);
-  --badge-outline: rgba(111, 85, 71, .12);
+  --button-outline: rgba(80, 40, 120, .18);
+  --badge-outline: rgba(80, 40, 120, .12);
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .28);
   --elevate-2: rgba(255,255,255, .42);
 
-  --background: 27 28% 92%;
-  --foreground: 20 28% 12%;
+  --background: 255 35% 97%;
+  --foreground: 268 65% 10%;
 
-  --border: 22 18% 76%;
+  --border: 268 28% 80%;
   --card: 0 0% 100%;
-  --card-foreground: 20 28% 12%;
-  --card-border: 270 30% 80%;
+  --card-foreground: 268 65% 10%;
+  --card-border: 272 38% 84%;
 
-  --sidebar: 0 0% 100%;
-  --sidebar-foreground: 20 28% 14%;
-  --sidebar-border: 22 18% 88%;
-  --sidebar-primary: 203 59% 40%;
+  --sidebar: 268 58% 16%;
+  --sidebar-foreground: 268 35% 88%;
+  --sidebar-border: 268 48% 22%;
+  --sidebar-primary: 330 85% 58%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 340 100% 90%;
-  --sidebar-accent-foreground: 20 28% 14%;
-  --sidebar-ring: 203 59% 50%;
+  --sidebar-accent: 330 88% 58%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 330 85% 58%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 20 28% 12%;
-  --popover-border: 22 24% 72%;
+  --popover-foreground: 268 65% 10%;
+  --popover-border: 268 30% 80%;
 
-  --primary: 203 59% 40%;
+  --primary: 330 75% 50%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 89 26% 88%;
-  --secondary-foreground: 20 28% 14%;
-  --muted: 27 20% 90%;
-  --muted-foreground: 20 18% 42%;
-  --accent: 340 100% 90%;
-  --accent-foreground: 20 28% 14%;
+  --secondary: 268 30% 92%;
+  --secondary-foreground: 268 50% 20%;
+  --muted: 262 25% 93%;
+  --muted-foreground: 262 20% 46%;
+  --accent: 330 80% 92%;
+  --accent-foreground: 330 60% 28%;
 
-  --destructive: 355 60% 48%;
+  --destructive: 355 65% 48%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 22 24% 82%;
-  --ring: 203 59% 40%;
+  --input: 268 28% 84%;
+  --ring: 330 75% 50%;
 
-  --chart-1: 203 59% 50%;
-  --chart-2: 89 36% 50%;
-  --chart-3: 43 91% 55%;
-  --chart-4: 340 80% 68%;
-  --chart-5: 29 100% 62%;
+  --chart-1: 203 80% 52%;
+  --chart-2: 145 62% 46%;
+  --chart-3: 43 95% 52%;
+  --chart-4: 330 78% 62%;
+  --chart-5: 25 100% 56%;
 
-  --app-font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --app-font-serif: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --app-font-serif: 'Nunito', ui-sans-serif, system-ui, sans-serif;
   --app-font-mono: 'Ubuntu Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   --radius: 0.75rem;
 
-  --shadow-card: 0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.04);
-  --shadow-card-hover: 0 4px 12px 0 rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-card: 0 1px 3px 0 rgba(60,20,100,0.07), 0 1px 2px -1px rgba(60,20,100,0.05);
+  --shadow-card-hover: 0 4px 16px 0 rgba(60,20,100,0.10), 0 2px 4px -2px rgba(60,20,100,0.06);
 }
 
 @layer base {
@@ -134,7 +134,7 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
   html {
-    background: #EDE8E0;
+    background: hsl(255 35% 97%);
   }
 }
 
