@@ -21,6 +21,7 @@ import BacktestPage from "@/pages/backtest/index";
 import EducationPage from "@/pages/education";
 import AboutPage from "@/pages/about";
 import NotFound from "@/pages/not-found";
+import OnboardingPage from "@/pages/onboarding";
 
 const queryClient = new QueryClient();
 
@@ -122,14 +123,7 @@ function HomeRedirect() {
         ) : role === "client" && myClient ? (
           <Redirect to={`/clients/${myClient.clientId}`} />
         ) : (
-          <Layout>
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-              <h2 className="text-xl font-bold text-foreground mb-2">No Portfolio Found</h2>
-              <p className="text-muted-foreground text-sm max-w-sm">
-                Your account isn't linked to a client portfolio yet. Please contact your advisor.
-              </p>
-            </div>
-          </Layout>
+          <Redirect to="/onboarding" />
         )}
       </Show>
       <Show when="signed-out">
@@ -212,6 +206,7 @@ function Router() {
       <Route path="/backtest">
         <ProtectedRoute><BacktestPage /></ProtectedRoute>
       </Route>
+      <Route path="/onboarding" component={OnboardingPage} />
       <Route>
         <Layout><NotFound /></Layout>
       </Route>

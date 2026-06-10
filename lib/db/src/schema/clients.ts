@@ -17,6 +17,8 @@ export const clientsTable = pgTable("clients", {
   benchmark: text("benchmark").notNull().default("S&P 500"),
   reportFrequency: text("report_frequency").notNull().default("monthly"),
   activeStatus: boolean("active_status").notNull().default(true),
+  emailNotifications: boolean("email_notifications").notNull().default(true),
+  emailDigest: boolean("email_digest").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

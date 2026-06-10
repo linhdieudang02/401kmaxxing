@@ -7,6 +7,7 @@ import {
   useUpsertClientHoldings,
   useDeleteClientHolding,
   useListEtfs,
+  useUpdateClient,
   getGetClientSummaryQueryKey,
   getGetClientOptimizationsQueryKey,
   getGetClientHoldingsQueryKey,
@@ -48,7 +49,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from "recharts";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { useRole } from "@/hooks/useRole";
 
 export default function ClientDetail() {
   const params = useParams();
@@ -72,6 +76,128 @@ export default function ClientDetail() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedEtfId, setSelectedEtfId] = useState<string>("");
   const [nextNewId, setNextNewId] = useState(-1);
+
+  const updateClientMutation = useUpdateClient();
+  const { role } = useRole();
+
+  const [settingsForm, setSettingsForm] = useState({
+    portfolioName: "",
+    riskProfile: "moderate",
+    benchmark: "S&P 500",
+    rebalanceThreshold: 0.05,
+  });
+  const [prefsForm, setPrefsForm] = useState({
+    emailNotifications: true,
+    emailDigest: false,
+  });
+  const [prefsSaving, setPrefsSaving] = useState(false);
+  const [digestLoading, setDigestLoading] = useState(false);
+  const [testAlertLoading, setTestAlertLoading] = useState(false);
+  const [settingsEmailEnabled, setSettingsEmailEnabled] = useState(false);
+
+  useEffect(() => {
+    if (summary?.client) {
+      const c = summary.client as { portfolioName?: string; riskProfile?: string; benchmark?: string; rebalanceThreshold?: number };
+      setSettingsForm({
+        portfolioName: c.portfolioName ?? "",
+        riskProfile: c.riskProfile ?? "moderate",
+        benchmark: c.benchmark ?? "S&P 500",
+        rebalanceThreshold: c.rebalanceThreshold ?? 0.05,
+      });
+    }
+  }, [summary]);
+
+  useEffect(() => {
+    const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+    fetch(`${base}/api/me/preferences`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { emailNotifications?: boolean; emailDigest?: boolean; emailEnabled?: boolean } | null) => {
+        if (data) {
+          setPrefsForm({ emailNotifications: data.emailNotifications ?? true, emailDigest: data.emailDigest ?? false });
+          setSettingsEmailEnabled(data.emailEnabled ?? false);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSaveSettings = () => {
+    if (!summary?.client) return;
+    const c = summary.client as {
+      fullName: string; email: string;
+      riskAversionLambda?: number; reportFrequency?: string;
+    };
+    updateClientMutation.mutate({
+      clientId,
+      data: {
+        fullName: c.fullName,
+        email: c.email,
+        riskAversionLambda: c.riskAversionLambda ?? 3.0,
+        reportFrequency: c.reportFrequency ?? "monthly",
+        portfolioName: settingsForm.portfolioName,
+        riskProfile: settingsForm.riskProfile,
+        benchmark: settingsForm.benchmark,
+        rebalanceThreshold: settingsForm.rebalanceThreshold,
+      },
+    }, {
+      onSuccess: () => {
+        toast({ title: "Settings saved." });
+        queryClient.invalidateQueries({ queryKey: getGetClientSummaryQueryKey(clientId) });
+      },
+      onError: () => toast({ title: "Error saving settings", variant: "destructive" }),
+    });
+  };
+
+  const handleSavePrefs = async () => {
+    setPrefsSaving(true);
+    try {
+      const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+      const res = await fetch(`${base}/api/me/preferences`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(prefsForm),
+      });
+      if (!res.ok) throw new Error("Failed to save preferences");
+      toast({ title: "Notification preferences saved." });
+    } catch {
+      toast({ title: "Error saving preferences", variant: "destructive" });
+    } finally {
+      setPrefsSaving(false);
+    }
+  };
+
+  const handleSendDigest = async () => {
+    setDigestLoading(true);
+    try {
+      const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+      const res = await fetch(`${base}/api/me/digest`, { method: "POST" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({})) as { message?: string };
+        throw new Error(err.message ?? "Failed to send digest");
+      }
+      toast({ title: "Digest sent!", description: "Check your inbox." });
+    } catch (err: unknown) {
+      toast({ title: "Error", description: err instanceof Error ? err.message : "Failed", variant: "destructive" });
+    } finally {
+      setDigestLoading(false);
+    }
+  };
+
+  const handleTestAlert = async () => {
+    setTestAlertLoading(true);
+    try {
+      const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+      const res = await fetch(`${base}/api/me/test-alert`, { method: "POST" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({})) as { message?: string };
+        throw new Error(err.message ?? "Failed to send test alert");
+      }
+      toast({ title: "Test alert sent!", description: "Check your inbox." });
+    } catch (err: unknown) {
+      toast({ title: "Error", description: err instanceof Error ? err.message : "Failed", variant: "destructive" });
+    } finally {
+      setTestAlertLoading(false);
+    }
+  };
 
   const handleRunOptimization = () => {
     runOptMutation.mutate({ clientId, data: { clientId } }, {
@@ -324,6 +450,7 @@ export default function ClientDetail() {
           <TabsTrigger value="holdings" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-12 px-6">Holdings</TabsTrigger>
           <TabsTrigger value="optimization" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-12 px-6">Optimization</TabsTrigger>
           <TabsTrigger value="signals" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-12 px-6">Signal History</TabsTrigger>
+          <TabsTrigger value="settings" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-12 px-6">Settings</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-6">
@@ -581,6 +708,162 @@ export default function ClientDetail() {
               </TableBody>
             </Table>
           </Card>
+        </TabsContent>
+        <TabsContent value="settings" className="mt-6 space-y-6">
+          {/* Portfolio Settings */}
+          <Card className="bg-card">
+            <CardHeader>
+              <CardTitle className="text-base">Portfolio Settings</CardTitle>
+              <CardDescription>Update portfolio name, risk profile, and rebalancing parameters.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="set-portfolioName">Portfolio Name</Label>
+                  <Input
+                    id="set-portfolioName"
+                    value={settingsForm.portfolioName}
+                    onChange={(e) => setSettingsForm((f) => ({ ...f, portfolioName: e.target.value }))}
+                    className="h-9"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="set-benchmark">Benchmark</Label>
+                  <Input
+                    id="set-benchmark"
+                    value={settingsForm.benchmark}
+                    onChange={(e) => setSettingsForm((f) => ({ ...f, benchmark: e.target.value }))}
+                    placeholder="e.g. S&P 500"
+                    className="h-9"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="set-riskProfile">Risk Profile</Label>
+                  <Select value={settingsForm.riskProfile} onValueChange={(v) => setSettingsForm((f) => ({ ...f, riskProfile: v }))}>
+                    <SelectTrigger id="set-riskProfile" className="h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="very_conservative">Very Conservative</SelectItem>
+                      <SelectItem value="conservative">Conservative</SelectItem>
+                      <SelectItem value="moderate">Moderate</SelectItem>
+                      <SelectItem value="aggressive">Aggressive</SelectItem>
+                      <SelectItem value="very_aggressive">Very Aggressive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="set-threshold">Rebalance Threshold (%)</Label>
+                  <Input
+                    id="set-threshold"
+                    type="number"
+                    min={0.01}
+                    max={0.5}
+                    step={0.01}
+                    value={(settingsForm.rebalanceThreshold * 100).toFixed(1)}
+                    onChange={(e) => setSettingsForm((f) => ({ ...f, rebalanceThreshold: parseFloat(e.target.value) / 100 || 0.05 }))}
+                    className="h-9 font-mono"
+                  />
+                  <p className="text-[11px] text-muted-foreground">Minimum drift to trigger a rebalance signal</p>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  className="bg-[#FF3D8F] hover:bg-[#E02E7A] text-white"
+                  onClick={handleSaveSettings}
+                  disabled={updateClientMutation.isPending}
+                >
+                  <Save className="w-4 h-4 mr-1.5" />
+                  {updateClientMutation.isPending ? "Saving…" : "Save Settings"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Notification Preferences */}
+          <Card className="bg-card">
+            <CardHeader>
+              <CardTitle className="text-base">Notification Preferences</CardTitle>
+              <CardDescription>
+                Control how you receive alerts and digests.
+                {!settingsEmailEnabled && (
+                  <span className="ml-1 text-amber-500">⚠ Email not configured — set SMTP env vars to enable delivery.</span>
+                )}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-start justify-between gap-4 p-4 rounded-xl border border-border">
+                <div>
+                  <Label className="text-sm font-medium cursor-pointer">Rebalance Alerts</Label>
+                  <p className="text-xs text-muted-foreground mt-0.5">Email me when a rebalancing recommendation is generated for this portfolio</p>
+                </div>
+                <Switch
+                  checked={prefsForm.emailNotifications}
+                  onCheckedChange={(v) => setPrefsForm((f) => ({ ...f, emailNotifications: v }))}
+                />
+              </div>
+              <div className="flex items-start justify-between gap-4 p-4 rounded-xl border border-border">
+                <div>
+                  <Label className="text-sm font-medium cursor-pointer">Weekly News Digest</Label>
+                  <p className="text-xs text-muted-foreground mt-0.5">Receive a curated weekly roundup of market-moving financial news</p>
+                </div>
+                <Switch
+                  checked={prefsForm.emailDigest}
+                  onCheckedChange={(v) => setPrefsForm((f) => ({ ...f, emailDigest: v }))}
+                />
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={prefsSaving}
+                  onClick={handleSavePrefs}
+                >
+                  <Save className="w-3.5 h-3.5 mr-1.5" />
+                  {prefsSaving ? "Saving…" : "Save Preferences"}
+                </Button>
+                {prefsForm.emailDigest && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={digestLoading}
+                    onClick={handleSendDigest}
+                  >
+                    {digestLoading ? "Sending…" : "Send Digest Now"}
+                  </Button>
+                )}
+                {prefsForm.emailNotifications && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={testAlertLoading}
+                    onClick={handleTestAlert}
+                  >
+                    {testAlertLoading ? "Sending…" : "Send Test Alert"}
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Admin only: Danger Zone */}
+          {role === "admin" && (
+            <Card className="bg-card border-destructive/30">
+              <CardHeader>
+                <CardTitle className="text-base text-destructive">Danger Zone</CardTitle>
+                <CardDescription>Irreversible actions for this portfolio.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Deleting this client will remove all holdings, signals, and optimization history permanently.
+                </p>
+                <Button variant="destructive" size="sm" disabled>
+                  <Trash2 className="w-4 h-4 mr-1.5" />
+                  Delete Client (contact admin)
+                </Button>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
       </Tabs>
     </div>

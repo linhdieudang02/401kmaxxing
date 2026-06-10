@@ -1,1 +1,3 @@
 - [RBAC implementation](rbac.md) — role-based access with hardcoded admin email + Clerk user lookup; clerkUserId column links users to clients.
+- [Email service setup](email-service.md) — nodemailer with SMTP env vars; graceful no-op when unconfigured; triggered on rebalance signal creation.
+- [Self-service onboarding](onboarding-flow.md) — POST /api/me/portfolio creates portfolio for new signed-in users; HomeRedirect sends users without portfolios to /onboarding.

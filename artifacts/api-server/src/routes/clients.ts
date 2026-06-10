@@ -14,6 +14,7 @@ import {
   marketRegimesTable,
 } from "@workspace/db/schema";
 import { eq, desc, and } from "drizzle-orm";
+import { sendRebalanceAlert } from "../lib/email";
 import {
   CreateClientBody,
   UpdateClientBody,
@@ -371,6 +372,10 @@ router.post("/clients/:clientId/optimizations", requireAuth, requireClientAccess
   try {
     const clientId = parseInt(req.params.clientId);
 
+    // Fetch client (needed for email notifications)
+    const [client] = await db.select().from(clientsTable).where(eq(clientsTable.id, clientId));
+    if (!client) { res.status(404).json({ error: "not_found" }); return; }
+
     // Get the current regime
     const [regime] = await db.select().from(marketRegimesTable)
       .orderBy(desc(marketRegimesTable.date)).limit(1);
@@ -483,6 +488,14 @@ router.post("/clients/:clientId/optimizations", requireAuth, requireClientAccess
           };
         })
       );
+    }
+
+    // Send email alert if client has notifications enabled
+    if (client.emailNotifications) {
+      sendRebalanceAlert(
+        { email: client.email, fullName: client.fullName, portfolioName: client.portfolioName },
+        { signalType: signal.signalType, summaryText: signal.summaryText, driftScore: signal.driftScore }
+      ).catch((err) => req.log.warn({ err }, "Failed to send rebalance alert"));
     }
 
     // Fetch final result
