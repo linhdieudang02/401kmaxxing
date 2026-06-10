@@ -1,0 +1,31 @@
+kind = "video"
+previewPath = "/401k-video/"
+title = "401k-Maxxing — Platform Video"
+version = "1.0.0"
+id = "artifacts/401k-video"
+router = "path"
+
+[[integratedSkills]]
+name = "video-js"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/401k-video/" ]
+localPort = 19508
+
+[services.development]
+run = "pnpm --filter @workspace/401k-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/401k-video", "run", "build" ]
+publicDir = "artifacts/401k-video/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19508"
+BASE_PATH = "/401k-video/"

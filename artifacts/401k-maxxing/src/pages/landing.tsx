@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, TrendingUp } from "lucide-react";
+import logoImg from "@assets/401kmaxxing_logo_1778636656737.png";
 
 const SLIDES: { text: string; accent: boolean; color: string; sub?: string }[] = [
   {
@@ -52,12 +53,12 @@ export default function Landing() {
       {/* Floating top nav */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4">
         <div className="flex items-center gap-3">
-          <img src="/@assets/401kmaxxing logo.png" alt="401k-Maxxing" className="w-8 h-8 rounded-full object-cover" />
+          <img src={logoImg} alt="401k-Maxxing" className="w-8 h-8 rounded-full object-cover" />
           <span className="font-bold tracking-tight text-sm hidden sm:block">401k-Maxxing</span>
         </div>
-        <Link href="/dashboard">
+        <Link href="/sign-in">
           <Button size="sm" variant="outline" className="text-xs">
-            Enter App <ArrowRight className="w-3 h-3 ml-1.5" />
+            Sign In <ArrowRight className="w-3 h-3 ml-1.5" />
           </Button>
         </Link>
       </nav>
@@ -156,15 +157,15 @@ export default function Landing() {
               transform: `scale(${activeIndex === SLIDES.length - 1 ? 1 : 0.97})`,
             }}
           >
-            <Link href="/dashboard">
+            <Link href="/sign-in">
               <Button size="lg" className="gap-2 shadow-lg">
                 <TrendingUp className="w-4 h-4" />
-                Enter Dashboard
+                Sign In to Dashboard
               </Button>
             </Link>
-            <Link href="/clients/new">
+            <Link href="/sign-up">
               <Button size="lg" variant="outline">
-                Onboard Client
+                Create Account
               </Button>
             </Link>
           </div>
