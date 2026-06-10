@@ -71,18 +71,30 @@ export default function VideoTemplate({
     audio.play().catch(() => {});
   }, [currentSceneKey, baseSceneKey, muted]);
 
-  void sceneIndex;
-
   return (
     <>
-      <div className="relative w-full h-screen overflow-hidden bg-bg-dark font-body text-text-primary">
-        <div
-          className="absolute inset-0 z-0 pointer-events-none opacity-20"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E\")",
-          }}
-        />
+      <div className="relative w-full h-screen overflow-hidden bg-bg-light font-body text-text-primary">
+        
+        {/* Whimsical background layer that persists across scenes */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <motion.div 
+            className="absolute w-[80vw] h-[80vw] rounded-full opacity-30 mix-blend-multiply blur-3xl bg-gradient-to-tr from-accent-light to-transparent"
+            animate={{ 
+              x: ['-20%', '30%', '-10%'], 
+              y: ['-10%', '20%', '-20%'],
+              scale: [1, 1.2, 0.9]
+            }}
+            transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }} 
+          />
+          <motion.div 
+            className="absolute w-[60vw] h-[60vw] rounded-full opacity-30 mix-blend-multiply blur-3xl bg-gradient-to-bl from-lavender to-transparent right-0 bottom-0"
+            animate={{ 
+              x: ['10%', '-30%', '5%'], 
+              y: ['20%', '-20%', '10%']
+            }}
+            transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} 
+          />
+        </div>
 
         <AnimatePresence mode="popLayout">
           {SceneComponent && <SceneComponent key={currentSceneKey} />}
