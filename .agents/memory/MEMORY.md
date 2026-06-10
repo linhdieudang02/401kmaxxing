@@ -1,0 +1,1 @@
+- [RBAC implementation](rbac.md) — role-based access with hardcoded admin email + Clerk user lookup; clerkUserId column links users to clients.

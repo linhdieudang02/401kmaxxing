@@ -13,13 +13,14 @@ import {
   reportsTable,
   marketRegimesTable,
 } from "@workspace/db/schema";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import {
   CreateClientBody,
   UpdateClientBody,
   UpsertClientHoldingsBody,
 } from "@workspace/api-zod";
 import { z } from "zod";
+import { requireAuth, requireAdmin, requireClientAccess } from "../middlewares/authMiddleware";
 
 const UpdateClientAllowedEtfsBody = z.array(z.object({
   etfId: z.number().int(),
@@ -29,8 +30,8 @@ const UpdateClientAllowedEtfsBody = z.array(z.object({
 
 const router: IRouter = Router();
 
-// List all clients
-router.get("/clients", async (req, res) => {
+// List all clients (admin only)
+router.get("/clients", requireAdmin, async (req, res) => {
   try {
     const clients = await db.select().from(clientsTable).orderBy(clientsTable.fullName);
     res.json(clients.map(formatClient));
@@ -40,8 +41,8 @@ router.get("/clients", async (req, res) => {
   }
 });
 
-// Create client
-router.post("/clients", async (req, res) => {
+// Create client (admin only)
+router.post("/clients", requireAdmin, async (req, res) => {
   try {
     const body = CreateClientBody.parse(req.body);
     const [client] = await db.insert(clientsTable).values({
@@ -62,7 +63,7 @@ router.post("/clients", async (req, res) => {
 });
 
 // Get client
-router.get("/clients/:clientId", async (req, res) => {
+router.get("/clients/:clientId", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const [client] = await db.select().from(clientsTable).where(eq(clientsTable.id, clientId));
@@ -76,8 +77,8 @@ router.get("/clients/:clientId", async (req, res) => {
   }
 });
 
-// Update client
-router.put("/clients/:clientId", async (req, res) => {
+// Update client (admin or own)
+router.put("/clients/:clientId", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const body = UpdateClientBody.parse(req.body);
@@ -102,8 +103,8 @@ router.put("/clients/:clientId", async (req, res) => {
   }
 });
 
-// Delete client
-router.delete("/clients/:clientId", async (req, res) => {
+// Delete client (admin only)
+router.delete("/clients/:clientId", requireAdmin, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     await db.delete(clientsTable).where(eq(clientsTable.id, clientId));
@@ -115,7 +116,7 @@ router.delete("/clients/:clientId", async (req, res) => {
 });
 
 // Client summary
-router.get("/clients/:clientId/summary", async (req, res) => {
+router.get("/clients/:clientId/summary", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const [client] = await db.select().from(clientsTable).where(eq(clientsTable.id, clientId));
@@ -186,7 +187,7 @@ router.get("/clients/:clientId/summary", async (req, res) => {
 });
 
 // Holdings
-router.get("/clients/:clientId/holdings", async (req, res) => {
+router.get("/clients/:clientId/holdings", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const holdings = await db.select({
@@ -210,7 +211,7 @@ router.get("/clients/:clientId/holdings", async (req, res) => {
   }
 });
 
-router.post("/clients/:clientId/holdings", async (req, res) => {
+router.post("/clients/:clientId/holdings", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const body = UpsertClientHoldingsBody.parse(req.body);
@@ -255,7 +256,7 @@ router.post("/clients/:clientId/holdings", async (req, res) => {
   }
 });
 
-router.delete("/clients/:clientId/holdings/:holdingId", async (req, res) => {
+router.delete("/clients/:clientId/holdings/:holdingId", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const holdingId = parseInt(req.params.holdingId);
@@ -277,7 +278,7 @@ router.delete("/clients/:clientId/holdings/:holdingId", async (req, res) => {
 });
 
 // Allowed ETFs
-router.get("/clients/:clientId/allowed-etfs", async (req, res) => {
+router.get("/clients/:clientId/allowed-etfs", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const allowed = await db.select({
@@ -300,7 +301,7 @@ router.get("/clients/:clientId/allowed-etfs", async (req, res) => {
   }
 });
 
-router.put("/clients/:clientId/allowed-etfs", async (req, res) => {
+router.put("/clients/:clientId/allowed-etfs", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const body = UpdateClientAllowedEtfsBody.parse(req.body);
@@ -340,7 +341,7 @@ router.put("/clients/:clientId/allowed-etfs", async (req, res) => {
 });
 
 // Optimizations
-router.get("/clients/:clientId/optimizations", async (req, res) => {
+router.get("/clients/:clientId/optimizations", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const runs = await db.select().from(optimizationRunsTable)
@@ -366,7 +367,7 @@ router.get("/clients/:clientId/optimizations", async (req, res) => {
   }
 });
 
-router.post("/clients/:clientId/optimizations", async (req, res) => {
+router.post("/clients/:clientId/optimizations", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
 
@@ -506,7 +507,7 @@ router.post("/clients/:clientId/optimizations", async (req, res) => {
 });
 
 // Signals
-router.get("/clients/:clientId/signals", async (req, res) => {
+router.get("/clients/:clientId/signals", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const signals = await db.select().from(rebalanceSignalsTable)
@@ -536,7 +537,7 @@ router.get("/clients/:clientId/signals", async (req, res) => {
 });
 
 // Performance
-router.get("/clients/:clientId/performance", async (req, res) => {
+router.get("/clients/:clientId/performance", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const snapshots = await db.select().from(performanceSnapshotsTable)
@@ -550,7 +551,7 @@ router.get("/clients/:clientId/performance", async (req, res) => {
 });
 
 // Reports
-router.get("/clients/:clientId/reports", async (req, res) => {
+router.get("/clients/:clientId/reports", requireAuth, requireClientAccess, async (req, res) => {
   try {
     const clientId = parseInt(req.params.clientId);
     const reports = await db.select().from(reportsTable)

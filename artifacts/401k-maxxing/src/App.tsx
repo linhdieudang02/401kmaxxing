@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { useRole } from "@/hooks/useRole";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, useLocation, Router as WouterRouter, Redirect } from "wouter";
@@ -107,10 +108,29 @@ function SignUpPage() {
 }
 
 function HomeRedirect() {
+  const { role, myClient, isLoading } = useRole();
+
   return (
     <>
       <Show when="signed-in">
-        <Redirect to="/dashboard" />
+        {isLoading ? (
+          <div className="flex min-h-[100dvh] items-center justify-center">
+            <span className="text-muted-foreground text-sm animate-pulse">Loading…</span>
+          </div>
+        ) : role === "admin" ? (
+          <Redirect to="/dashboard" />
+        ) : role === "client" && myClient ? (
+          <Redirect to={`/clients/${myClient.clientId}`} />
+        ) : (
+          <Layout>
+            <div className="flex flex-col items-center justify-center py-24 text-center">
+              <h2 className="text-xl font-bold text-foreground mb-2">No Portfolio Found</h2>
+              <p className="text-muted-foreground text-sm max-w-sm">
+                Your account isn't linked to a client portfolio yet. Please contact your advisor.
+              </p>
+            </div>
+          </Layout>
+        )}
       </Show>
       <Show when="signed-out">
         <Landing />

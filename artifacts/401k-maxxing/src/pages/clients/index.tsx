@@ -4,9 +4,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "wouter";
+import { Link, Redirect } from "wouter";
 import { useState } from "react";
 import { Search, Plus, ArrowRight } from "lucide-react";
+import { useRole } from "@/hooks/useRole";
 
 const RISK_BADGE: Record<string, { label: string; className: string }> = {
   very_aggressive: { label: "Very Aggressive", className: "bg-rose-100 text-rose-700 border-rose-200" },
@@ -38,8 +39,22 @@ function ClientInitials({ name }: { name: string }) {
 }
 
 export default function ClientsList() {
+  const { role, myClient, isLoading: roleLoading } = useRole();
   const { data: clients, isLoading } = useListClients({ query: { queryKey: getListClientsQueryKey() } });
   const [search, setSearch] = useState("");
+
+  // Client users are redirected to their own portfolio
+  if (!roleLoading && role === "client") {
+    if (myClient) return <Redirect to={`/clients/${myClient.clientId}`} />;
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-center">
+        <h2 className="text-xl font-bold text-foreground mb-2">No Portfolio Found</h2>
+        <p className="text-muted-foreground text-sm max-w-sm">
+          Your account isn't linked to a client portfolio yet. Please contact your advisor.
+        </p>
+      </div>
+    );
+  }
 
   const filteredClients = clients?.filter(c =>
     c.fullName.toLowerCase().includes(search.toLowerCase()) ||
@@ -54,11 +69,13 @@ export default function ClientsList() {
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Clients</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Manage portfolio clients and monitor drift.</p>
         </div>
-        <Link href="/clients/new">
-          <Button className="bg-[#FFCBE1] hover:bg-[#FFB0D4] text-[#261812] border-0 shadow-sm font-medium">
-            <Plus className="mr-1.5 h-4 w-4" /> Add Client
-          </Button>
-        </Link>
+        {role === "admin" && (
+          <Link href="/clients/new">
+            <Button className="bg-[#FFCBE1] hover:bg-[#FFB0D4] text-[#261812] border-0 shadow-sm font-medium">
+              <Plus className="mr-1.5 h-4 w-4" /> Add Client
+            </Button>
+          </Link>
+        )}
       </div>
 
       <Card className="bg-card" style={{ boxShadow: "0 1px 4px 0 rgba(0,0,0,0.07), 0 1px 2px -1px rgba(0,0,0,0.04)" }}>

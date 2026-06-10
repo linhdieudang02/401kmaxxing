@@ -7,6 +7,7 @@ export const reportFrequencyEnum = ["weekly", "monthly", "quarterly"] as const;
 
 export const clientsTable = pgTable("clients", {
   id: serial("id").primaryKey(),
+  clerkUserId: text("clerk_user_id"),
   fullName: text("full_name").notNull(),
   email: text("email").notNull(),
   portfolioName: text("portfolio_name").notNull(),
