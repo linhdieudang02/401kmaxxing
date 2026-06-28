@@ -47,9 +47,9 @@ const FEATURES = [
 ];
 
 const TEAM = [
-  { initials: "AK", bg: "bg-violet-200", color: "text-violet-800", name: "Arjun Kapoor", role: "Portfolio Analytics" },
-  { initials: "SC", bg: "bg-sky-200",    color: "text-sky-800",    name: "Sofia Chen",  role: "Regime Research" },
-  { initials: "ML", bg: "bg-emerald-200",color: "text-emerald-800",name: "Marcus Lee",  role: "Platform Engineering" },
+  { initials: "AK", bg: "bg-violet-200", color: "text-violet-800", name: "Linh Dang", role: "Head of everything" },
+  { initials: "SC", bg: "bg-sky-200",    color: "text-sky-800",    name: "Replit",  role: "Heavy lifter" },
+  { initials: "ML", bg: "bg-emerald-200",color: "text-emerald-800",name: "ChatGPT",  role: "Intern" },
 ];
 
 export default function About() {
