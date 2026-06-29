@@ -1,15 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
 
 @import "tailwindcss";
 
 :root {
   --color-bg-light: 255 35% 97%;
   --color-primary: 268 58% 16%;
-  --color-accent: 330 75% 50%;
-  --color-secondary: 330 88% 58%;
-  --color-accent-light: 330 80% 92%;
-  --color-lavender: 268 30% 92%;
-  --color-text-primary: 268 65% 10%;
+  --color-accent: 335 100% 62%; /* #FF3D8F */
+  --color-accent-dark: 335 100% 45%;
+  --color-text-primary: 268 58% 16%;
   --color-text-inverse: 255 35% 97%;
 
   --font-display: 'Nunito', sans-serif;
@@ -21,9 +19,7 @@
   --color-bg-light: hsl(var(--color-bg-light));
   --color-primary: hsl(var(--color-primary));
   --color-accent: hsl(var(--color-accent));
-  --color-secondary: hsl(var(--color-secondary));
-  --color-accent-light: hsl(var(--color-accent-light));
-  --color-lavender: hsl(var(--color-lavender));
+  --color-accent-dark: hsl(var(--color-accent-dark));
   --color-text-primary: hsl(var(--color-text-primary));
   --color-text-inverse: hsl(var(--color-text-inverse));
   
@@ -38,4 +34,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-bg-light);
   color: var(--color-text-primary);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }

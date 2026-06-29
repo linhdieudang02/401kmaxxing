@@ -1,5 +1,16 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "emUrQ22i0a9CtKSPval5l"
+uri = "file://artifacts/401k-video/public/images/light-finance.png"
+type = "image"
+title = "Light finance bg"
+
+[[generated]]
+id = "rjSEJSDFSMONTgksynt52"
+uri = "file://artifacts/401k-video/public/images/fintech-shapes.png"
+type = "image"
+title = "Fintech abstract shapes"
 
 [[outputs]]
 id = "q_yDaGaYpfONeT3BDS9TV"

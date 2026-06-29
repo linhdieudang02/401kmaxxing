@@ -1,76 +1,99 @@
-import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const REGIMES = [
+  "BULL MARKET",
+  "HIGH INFLATION",
+  "RECESSION",
+  "RATE CUTS"
+];
 
 export function Scene3() {
   const [phase, setPhase] = useState(0);
+  const [regimeIdx, setRegimeIdx] = useState(0);
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 500),
-      setTimeout(() => setPhase(2), 1500),
-      setTimeout(() => setPhase(3), 8000),
+      setTimeout(() => setPhase(1), 400),
+      setTimeout(() => setPhase(2), 1200),
+      setTimeout(() => setPhase(3), 2500),
     ];
-    return () => timers.forEach(t => clearTimeout(t));
+    
+    const interval = setInterval(() => {
+      setRegimeIdx(prev => (prev + 1) % REGIMES.length);
+    }, 1000);
+
+    return () => {
+      timers.forEach(t => clearTimeout(t));
+      clearInterval(interval);
+    };
   }, []);
 
-  const allocations = [
-    { ticker: 'SPY', weight: 45, color: 'bg-accent' },
-    { ticker: 'QQQ', weight: 25, color: 'bg-secondary' },
-    { ticker: 'TLT', weight: 20, color: 'bg-primary' },
-    { ticker: 'GLD', weight: 10, color: 'bg-lavender' },
-  ];
-
   return (
-    <motion.div
-      className="absolute inset-0 bg-bg-light"
-      initial={{ opacity: 0, x: '100%' }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, y: '-100%' }}
-      transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+    <motion.div 
+      className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden bg-primary text-white"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: 1.1 }}
+      transition={{ duration: 0.8 }}
     >
-      <div className="absolute inset-0 flex items-center justify-between px-[10vw]">
-        <div className="w-1/2">
-          <motion.h2
-            className="text-[4.5vw] font-display font-extrabold text-primary mb-6 leading-tight"
-            initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-            animate={phase >= 1 ? { opacity: 1, scale: 1, rotate: 0 } : { opacity: 0, scale: 0.8, rotate: -5 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-          >
-            Regime-Adjusted <br />
-            <span className="text-accent bg-accent-light/50 px-4 py-1 rounded-2xl">Allocations.</span>
-          </motion.h2>
-          <motion.p
-            className="text-[2vw] text-text-primary/70 font-medium"
-            initial={{ opacity: 0, y: 20 }}
-            animate={phase >= 1 ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
-          >
-            Playful, targeted ETF weights tailored to client risk profiles and the current market regime.
-          </motion.p>
+      <motion.h2 
+        className="absolute top-16 left-10 text-[3vw] font-display font-extrabold text-accent"
+        initial={{ opacity: 0, x: -30 }}
+        animate={{ opacity: phase >= 1 ? 1 : 0, x: phase >= 1 ? 0 : -30 }}
+      >
+        Regime Intelligence
+      </motion.h2>
+
+      <div className="flex flex-col items-center justify-center z-10">
+        <motion.div 
+          className="text-[1.5vw] font-mono text-white/50 mb-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: phase >= 1 ? 1 : 0 }}
+        >
+          DETECTING CURRENT MARKET REGIME...
+        </motion.div>
+
+        <div className="h-[12vw] flex items-center justify-center overflow-hidden">
+          <AnimatePresence mode="popLayout">
+            <motion.div
+              key={regimeIdx}
+              className="text-[6vw] font-black tracking-tighter bg-accent px-8 py-2 rounded-2xl"
+              initial={{ y: 80, opacity: 0, rotateX: 45 }}
+              animate={{ y: 0, opacity: 1, rotateX: 0 }}
+              exit={{ y: -80, opacity: 0, rotateX: -45 }}
+              transition={{ duration: 0.5, type: 'spring', bounce: 0.3 }}
+            >
+              {REGIMES[regimeIdx]}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        <div className="w-5/12 relative h-[60vh] flex flex-col justify-center gap-6">
-          {allocations.map((alloc, i) => (
-            <motion.div
-              key={alloc.ticker}
-              className="relative bg-white rounded-full p-2 flex items-center shadow-lg shadow-accent-light/30 border-2 border-lavender"
-              initial={{ opacity: 0, x: 100 }}
-              animate={phase >= 2 ? { opacity: 1, x: 0 } : { opacity: 0, x: 100 }}
-              transition={{ delay: phase >= 2 ? i * 0.15 : 0, type: 'spring', stiffness: 250, damping: 20 }}
+        <motion.div 
+          className="mt-12 flex gap-4 overflow-hidden w-full max-w-[80vw]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: phase >= 2 ? 1 : 0 }}
+        >
+          {['CPI prints higher', 'Fed signals pause', 'Tech earnings beat'].map((news, i) => (
+            <motion.div 
+              key={i}
+              className="bg-white/10 px-6 py-3 rounded-lg font-mono text-[1.2vw] whitespace-nowrap"
+              animate={{ x: ['100%', '-100%'] }}
+              transition={{ duration: 8, repeat: Infinity, ease: 'linear', delay: i * 2 }}
             >
-              <div className="w-20 text-center font-bold text-[1.5vw] text-primary">{alloc.ticker}</div>
-              <div className="flex-1 bg-lavender rounded-full h-8 overflow-hidden relative">
-                <motion.div 
-                  className={`absolute top-0 bottom-0 left-0 ${alloc.color} rounded-full shadow-inner`}
-                  initial={{ width: 0 }}
-                  animate={phase >= 2 ? { width: `${alloc.weight}%` } : { width: 0 }}
-                  transition={{ delay: phase >= 2 ? i * 0.15 + 0.3 : 0, type: 'spring', stiffness: 100, damping: 15 }}
-                />
-              </div>
-              <div className="w-20 text-center font-bold text-[1.5vw] text-accent">{alloc.weight}%</div>
+              {news}
             </motion.div>
           ))}
-        </div>
+        </motion.div>
+
+        <motion.div 
+          className="absolute bottom-16 text-[2.5vw] font-bold"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: phase >= 3 ? 1 : 0, y: phase >= 3 ? 0 : 20 }}
+          transition={{ type: 'spring' }}
+        >
+          8 distinct regimes modeled.
+        </motion.div>
       </div>
     </motion.div>
   );
