@@ -6,7 +6,7 @@ import logoImg from "@assets/401kmaxxing_logo_1778636656737.png";
 
 const SLIDES: { text: string; accent: boolean; color: string; sub?: string }[] = [
   {
-    text: "Tired of underperforming S&P 500?",
+    text: "Tired of underperforming Team Delta?",
     accent: false,
     color: "text-foreground",
   },
